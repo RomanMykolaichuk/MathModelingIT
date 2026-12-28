@@ -1,5 +1,7 @@
 # MathModelingIT
 
+**[Заняття 1 · GitHub та ШІ](docs/Lesson01-UK.md)** · [Шаблон MyResearchLab](templates/MyResearchLab/) · [Редтім першого заняття](docs/Lesson01-Red-Team-UK.md)
+
 Навчальний репозиторій дисципліни з математичного моделювання для **ад’юнктів**.
 
 ## Поточний статус

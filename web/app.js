@@ -70,6 +70,7 @@ function renderCatalog() {
       '<p><strong>Challenge:</strong> '+item.challenge+'</p>'+
       '<p class="instructor-only"><strong>Transfer:</strong> '+item.transfer+'</p>'+
       '<div class="catalog-actions">'+
+      (item.workshop?'<a class="primary" href="'+item.workshop+'">Заняття 1 · GitHub і ШІ</a>':'')+
       (item.status==="interactive"?'<a class="primary" href="'+item.anchor+'">Відкрити Lab</a>':'')+
       (item.notesUrl?'<a href="'+item.notesUrl+'" target="_blank" rel="noopener noreferrer">Конспект ↗</a>':'')+
       (item.theoryUrl?'<a href="'+item.theoryUrl+'" target="_blank" rel="noopener noreferrer">Теорія ↗</a>':'')+
