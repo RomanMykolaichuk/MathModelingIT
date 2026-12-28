@@ -85,3 +85,35 @@ globalThis.experiments = (() => {
   },1)
  };
 })();
+
+// Only lesson-authored labels and numeric data can appear in CSV, never free text.
+globalThis.workshopCSV=(n,seen)=>{
+ const ref=globalThis.labReference,engine=globalThis.MathModelingLab;
+ const headers={
+  2:'steps,sigma,seed,N,exhaustion_rate',3:'resource,load,deterministic_Y',
+  4:'a,b,f_a,f_b,root',5:'budget,feasible,A,B,C,D,benefit',6:'blocked,cost,delta',
+  7:'starts,start_x,start_y,value',8:'task,delay_days,total_days',9:'weight,alternative,WSM,TOPSIS',
+  10:'k,time,state',11:'threshold,seed,N,reached,not_reached,estimate_time,conditional_q025,conditional_q975'
+ };
+ const out=[headers[n].split(',')];
+ for(const i of seen){
+   if(!Number.isInteger(i)||i<0||i>=globalThis.experiments[n].opts.length)continue;
+   switch(n){
+    case 2:ref[2][i].forEach((p,j)=>out.push([19+i,[0,.5,1.5,3][j],2026,3000,p]));break;
+    case 3:{const [a,b]=[[40,50],[50,50],[50,65],[30,50]][i];out.push([a,b,20+1.8*a-1.2*b]);break}
+    case 4:{const [a,b]=[[0,10],[10,15],[0,30],[13,14]][i],f=x=>120-6*x-.2*x*x;
+     out.push([a,b,f(a),f(b),f(a)*f(b)>0?'':(-6+Math.sqrt(132))/.4]);break}
+    case 5:{const budget=globalThis.experiments[n].opts[i],r=ref[5][budget];out.push(r?[budget,1,...r[0],r[1]]:[budget,0,'','','','','']);break}
+    case 6:{const cost=ref[6][i][1];out.push([['none','S2-D3','S1-D1'][i],cost,cost-ref[6][0][1]]);break}
+    case 7:{const count=[1,2,3,6][i];for(const [p,v] of ref[7].slice(0,count))out.push([count,...p,v]);break}
+    case 8:{const [task,delay]=[['C',0],['C',3],['D',3],['D',4],['D',5],['B',8]][i];
+     out.push([task,delay,engine.cpm(engine.applyDelay(engine.BASE_TASKS,task,delay)).duration]);break}
+    case 9:{const w=[.05,.1,.11,.25,.45][i],weights=engine.focusedWeights(w),a=engine.wsm(weights),b=engine.topsis(weights);
+     for(const name of Object.keys(a))out.push([w,name,a[name],b[name]]);break}
+    case 10:{const k=[0,.05,.1,.12][i];for(let t=0;t<=10;t++)out.push([k,t,k?12/k+(20-12/k)*Math.exp(-k*t):20+12*t]);break}
+    case 11:{const r=ref[11],t=[60,80,100,125][i],v=r.thresholds[t];
+     out.push([t,r.seed,r.n,v.reached,r.n-v.reached,v.time??'',...(v.conditional95||['',''])]);break}
+   }
+ }
+ return out;
+};

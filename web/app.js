@@ -86,12 +86,15 @@ function renderCatalog() {
     const source="https://github.com/RomanMykolaichuk/MathModelingIT/tree/main/lessons/"+item.id;
     const saved=savedStep(index);
     const tech=index===0?"GitHub · перший PR · ШІ":globalThis.workshops[index+1].tech;
+    const task=index?globalThis.researchCases(index+1,globalThis.workshops[index+1],item.code).exercise:null;
+    const action=task?({verifyAI:"Перевірте три тези ШІ",debugLab:"Знайдіть хибну правку",workflowLab:"Відновіть послідовність дій"})[task.type]:"Проведіть три проби й виправте модель";
     card.innerHTML=
       '<span class="catalog-code">'+item.code+'</span>'+
       '<span class="catalog-status interactive">'+(saved?'Збережено · етап '+saved+' з 7':'Практикум 2.0 · 90 хв')+'</span>'+
       '<h3>'+item.title+'</h3>'+
       '<strong class="catalog-tech">'+tech+'</strong>'+
       '<p>'+item.challenge+'</p>'+
+      '<div class="catalog-practice">'+action+'</div>'+
       '<p class="instructor-only"><strong>До дисертації</strong> · '+item.transfer+'</p>'+
       '<div class="catalog-actions">'+
       '<a class="primary" href="'+item.workshop+'"> '+(saved?'Продовжити':'Почати')+' заняття '+(index+1)+' →</a>'+

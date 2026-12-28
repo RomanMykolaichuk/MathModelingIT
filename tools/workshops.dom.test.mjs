@@ -30,7 +30,10 @@ for(let n=2;n<=11;n++){
  for(const [ai,mode] of [['ChatGPT','manual'],['Claude','manual'],['ChatGPT','agent'],['Claude','agent'],['Claude','practice']]){
   const {el,next,set,click,choose,ctx,blobs}=load(n,mode==='practice'?blocked:local);
   const course=JSON.parse(decodeURIComponent(el('#source').getAttribute('href').split(',')[1]));
-  const {quiz,test}=ctx.workshops[n];
+  const {test}=ctx.workshops[n];
+  const activity=course.lessons[1].blocks[2];
+  const rows=activity.rows.split('\n').map(line=>line.split('|').map(v=>v.trim()));
+  const act=(k,v=0)=>click(`[data-lab="${k}"][data-id="${v}"]`);
   assert.equal(course.schema,'cc.course/1');
   assert.equal(course.lessons.length,7);
   assert.equal(course.lessons.reduce((sum,l)=>sum+l.minutes,0),90);
@@ -38,7 +41,22 @@ for(let n=2;n<=11;n++){
   if(mode==='manual')el('#persist').checked=true;
   next(0);set('guess',response);next(1);
   if(mode==='manual')assert.equal(load(n,local).el('[aria-current="step"]').dataset.step,'1');
-  choose('answer',quiz[4]%3+1);next(1);choose('answer',quiz[4]);next(2);
+  next(1);set('reason_'+activity.type,response);
+  switch(activity.type){
+    case 'verifyAI':
+      rows.forEach((r,i)=>act('judge',i+'-'+(i===0?(r[1]==='NO'?'YES':'NO'):r[1])));
+      next(1);act('judge','0-'+rows[0][1]);break;
+    case 'workflowLab':
+      act('order',1);next(1);act('undo');
+      rows.forEach((r,i)=>act('order',i));break;
+    case 'debugLab':{
+      act('reproduce');
+      const right=rows.slice(1).every(r=>r[1]===r[3])?3:4;
+      act('patch',7-right);next(1);act('patch',right);break;
+    }
+    default:throw Error(activity.type);
+  }
+  next(2);
   set('compare',response);next(2);
   const exp=ctx.experiments[n];
   for(const i of exp.opts.keys()){
@@ -51,10 +69,15 @@ for(let n=2;n<=11;n++){
     if(n===11&&i===3)assert.match(html,/16 з 200/);
     if(ai==='ChatGPT'&&mode==='manual')scenarios++;
   }
+  act('csv');const csv=await blobs.pop().text();
+  assert(csv.trim().split('\n').length>exp.opts.length);
+  assert.doesNotMatch(csv,/undefined|NaN|Infinity/);
   next(3);choose('ai',ai);choose('mode',mode);set('decision',response);
+  next(3);act('build');
   if(n>=3)next(3);
-  if(n<=6&&mode==='agent')assert.match(el('#request').value,/Не зливай PR/);
-  set('request',response+' [10, 15]');next(4);
+  if(n>2){set('request',response+' [10, 15]');set('probe',response);act('build')}
+  if(mode==='agent')assert.match(el('#assembled').value,/Не зливай PR/);
+  set('probe',response+' Зміна');next(3);act('build');set('decision',response);next(4);
   next(4);set('log',response);next(5);
   set('numeric','99999');next(5);assert.equal(el('#feedback').className,'bad');
   set('numeric',String(test[1]));set('audit',response);
@@ -64,10 +87,10 @@ for(let n=2;n<=11;n++){
    set('pr','https://github.com/learner/MyResearchLab/pull/3');
   }
   next(6);next(6);assert.equal(blobs.length,0);
-  set('defense',response);set('transfer',response);next(6);
+  set('defense',response+'\n# Інший заголовок');set('transfer',response);next(6);
   assert.equal(blobs.length,1);
   const text=await blobs[0].text();
-  assert(text.includes(ai));assert(text.includes(mode==='practice'?'Чернетка':'До захисту'));
+  assert(text.includes('    # Інший заголовок'));assert(text.startsWith('# MyResearchLab'));assert(text.includes('Незалежна перевірка'));assert(text.includes(ai));assert(text.includes(mode==='practice'?'Чернетка':'До захисту'));
   assert.equal(text.includes('learner/MyResearchLab/pull/3'),mode!=='practice');
   click('#reset');assert.equal(el('#guess').value,'');
   count++;

@@ -102,3 +102,36 @@ main{padding:18px}nav button:not([aria-current]) span{width:24px;height:24px;fon
 
 input::placeholder,textarea::placeholder{color:#a9bdd1;opacity:1}
 nav button:disabled{opacity:1;color:var(--muted)}
+
+/* Research activities use the landing page palette. */
+.cc-box {padding:clamp(14px,2.2vw,24px);margin:20px 0;border:1px solid var(--line);background:var(--panel-2);border-radius:16px}
+.cc-box h3 {margin:7px 0 14px;line-height:1.26}
+.cc-box .tag{font-weight:750;letter-spacing:.02em}
+.cc-box button{white-space:normal;overflow-wrap:anywhere;text-align:left;min-width:0;max-width:100%}
+.cc-box [aria-pressed=true]:hover {background:#ffe188;color:var(--bg)}
+.cc-box button[data-lab=build],.cc-box button[data-lab=reproduce]:enabled{color:var(--bg);background:var(--accent);border-color:var(--accent)}
+.cc-box label{display:block;margin-top:14px}
+.cc-box .actions{margin:14px 0}
+.cc-scroll{max-width:100%;overflow:auto}
+.cc-scroll table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums;margin:12px 0 18px}
+.cc-scroll td,.cc-scroll th{text-align:right;border-bottom:1px solid #38516a;padding:10px 6px}
+.cc-scroll th:first-child,.cc-scroll td:first-child{text-align:left}
+.cc-claim{padding:14px 0;border-top:1px solid #38516a}
+.cc-claim button{padding:8px 12px;font-size:14px}
+.cc-claim p{margin-bottom:0}
+.cc-order {display:grid;gap:8px}
+.cc-order button {justify-content:flex-start}
+.cc-box .cc-ok{color:var(--good)}
+.cc-box .cc-fail{color:var(--warn)}
+.cc-box .cc-ok:not(:empty),.cc-box .cc-fail{margin:12px 0}
+.cc-box pre{max-width:100%;overflow:auto}
+.cc-box #assembled{min-height:185px}
+.cc-box [hidden]{display:none!important}
+.cc-box details {background:var(--panel)}
+@media(max-width:560px){
+ .cc-claim .actions{display:grid;grid-template-columns:1fr;gap:6px}
+ .cc-claim button{justify-content:flex-start}
+ .cc-box details{padding:10px}.cc-box{padding:12px}
+ .cc-scroll table{font-size:14px}
+}
+

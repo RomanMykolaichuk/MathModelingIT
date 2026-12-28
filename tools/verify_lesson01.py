@@ -12,10 +12,12 @@ from build_lesson01 import FILES, LAB, WEB
 data = json.loads((WEB / "course.json").read_text(encoding="utf-8"))
 assert data["schema"] == "cc.course/1" and data["assessment"] == "external"
 lessons = data["lessons"]
-assert [s["code"] for s in lessons] == ["D1", "P2", "B4", "B4", "W4", "Q1", "K1"]
+assert [s["code"] for s in lessons] == ["D1", "E5", "B4", "T6", "T7", "T8", "K5"]
 assert sum(s["minutes"] for s in lessons) == 90
 assert all(s["mode"] == "practice" for s in lessons)
-assert [b["key"] for s in lessons for b in s["blocks"] if "key" in b] == ["24", "2", "3", "2", "48"]
+assert [b["key"] for s in lessons for b in s["blocks"] if "key" in b] == ["24", "2", "48"]
+assert {b["type"] for s in lessons for b in s["blocks"]} >= {
+    "experimentLab", "promptLab", "verifyAI", "debugLab", "workflowLab", "portfolioLab"}
 assert "lesson-01/index.html" in (WEB.parent / "index.html").read_text(encoding="utf-8")
 
 with tempfile.TemporaryDirectory() as folder:

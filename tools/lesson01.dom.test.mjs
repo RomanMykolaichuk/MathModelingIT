@@ -26,6 +26,21 @@ async function load(store,offline){
   return {el,click,next,set,blobs,document,context};
 }
 const file=process.argv[2];
+const act=(click,name,v=0)=>click(`[data-lab="${name}"][data-id="${v}"]`);
+function promptAndClaims(click,next,set){
+  act(click,'build');
+  act(click,'judge','0-NO');act(click,'judge','1-NO');act(click,'judge','2-UNKNOWN');
+  set('reason_verifyAI','Поділяю 120 на 8. Період вимірювань невідомий.');
+  next(3);act(click,'judge','0-YES');next(4);
+}
+function patch(click,set,next){
+  act(click,'reproduce');act(click,'patch',3);
+  set('reason_debugLab','Після 20 годин модуль створює фіктивний залишок.');
+  next(4);act(click,'patch',4);next(5);
+  act(click,'order',1);next(5);act(click,'undo');
+  for(let i=0;i<5;i++)act(click,'order',i);
+  set('reason_workflowLab','Спершу відтворюємо розбіжність.');
+}
 for(const offline of file?[null,file]:[null]){
  for(const ai of ['ChatGPT','Claude'])for(const mode of ['manual','agent']){
   const store={getItem(){return this.data},setItem(k,v){this.data=v},removeItem(){delete this.data}};
@@ -37,6 +52,9 @@ for(const offline of file?[null,file]:[null]){
   ui.set('guess','-40');ui.next(1);
   ui.click('[data-rate="0"]');assert.match(ui.el('#readout').textContent,/120 л/);
   ui.click('[data-rate="5"]');assert.match(ui.el('#readout').textContent,/24 год/);
+  ui.click('[data-lab="extra"]');ui.click('[data-lab="extra"]');
+  assert.match(ui.el('#extraNote').textContent,/вже записано/);
+  ui.click('[data-lab="csv"]');assert((await ui.blobs.pop().text()).includes('"120","8","16","0"'));
   ui.set('time','20');ui.next(1);ui.set('time','24');ui.next(2);
   ui=await load(store,offline);
   const {el,click,next,set,blobs,document}=ui;
@@ -50,10 +68,10 @@ for(const offline of file?[null,file]:[null]){
   assert(el('#lesson').textContent.includes(ai==='Claude'?'Add from GitHub':'Plugins'));
   el('#access').select=()=>{};click('[data-copy="access"]');await pause();
   assert.match(el('#access-info').textContent,/Ctrl/);
-  set('advice','Перевірю нестачу окремо від залишку.');click('[data-option="3"]');next(4);
+  set('advice','Перевірю нестачу окремо від залишку.');promptAndClaims(click,next,set);
   assert.equal(!!document.querySelector('#fix'),mode==='agent');
-  set('before','0');click('[data-option="1"]');next(4);set('before','-40');next(4);
-  click('[data-option="2"]');next(5);
+  set('before','0');next(4);set('before','-40');next(4);
+  patch(click,set,next);
   set('test','48');set('pr',repo+'/pull/1');set('log','STOP');next(5);
   set('log','VS Code OK 6/6');set('pr','https://github.com/another/MyResearchLab/pull/1');next(5);
   set('pr',repo+'/pull/2');set('test','72');next(5);set('test','48');next(6);
@@ -61,7 +79,7 @@ for(const offline of file?[null,file]:[null]){
   set('limit','За поповнення потрібен додатковий потік.');
   set('transfer','Порівняти розряд акумулятора за сталого навантаження.');
   click('#next');assert.equal(blobs.length,1);
-  const report=await blobs[0].text();assert(report.includes(ai)&&report.includes('/pull/2'));
+  const report=await blobs[0].text();assert(report.startsWith('# MyResearchLab')&&report.includes('S_l,r_l_per_h,t_h,R_l')&&report.includes(ai)&&report.includes('/pull/2'));
   click('#reset');assert.equal(store.data,undefined);assert(el('#guess'));
   click('#draft');assert((await blobs[1].text()).includes('Чернетка'));
   console.log(offline?'offline':'site',ai,mode,'PASS');
@@ -70,10 +88,10 @@ for(const offline of file?[null,file]:[null]){
 for(const offline of file?[null,file]:[null]){
  const denied=()=>{throw Error('storage denied')};
  const {el,click,set,next,blobs}=await load({getItem:denied,setItem:denied,removeItem:denied},offline);
- set('guess','0');next(1);set('time','24');next(2);
+ set('guess','0');next(1);set('time','24');next(1);click('[data-rate="5"]');click('[data-rate="0"]');next(2);
  click('[data-value="practice"]');set('marker','MRL-L1-120');click('[data-option="2"]');next(3);
- set('advice','Перевірю нестачу окремо від залишку.');click('[data-option="3"]');next(4);
- set('before','-40');click('[data-option="2"]');next(5);
+ set('advice','Перевірю нестачу окремо від залишку.');promptAndClaims(click,next,set);
+ set('before','-40');patch(click,set,next);
  set('log','Colab OK 6/6');set('test','48');next(6);
  set('limit','Не охоплює повторне наповнення.');set('transfer','Перевірка витрати обчислювальних ресурсів.');
  click('#next');assert((await blobs[0].text()).includes('Чернетка'));

@@ -11,8 +11,9 @@
  const block=(i,j=0)=>course.lessons[i].blocks[j];
  const names=['Прогноз','Модель','Експеримент','Робота з ШІ','Практика','Перевірка','Захист'];
  const key='mmi-v2-'+id+'-1';
- function fresh(){return {step:0,open:0,ai:'ChatGPT',mode:'manual',scenario:experiment.initial,seen:[]}}
+ function fresh(){return {research:1,step:0,open:0,ai:'ChatGPT',mode:'manual',scenario:experiment.initial,seen:[]}}
  let s=fresh();
+ const lab=globalThis.researchUI(n,course,()=>s,save,message);
  const e=value=>String(value??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
  const ext=(href,value)=>`<a target="_blank" rel="noopener noreferrer" href="${e(href)}">${e(value)} ↗</a>`;
  const note=body=>`<div class="note">${body}</div>`;
@@ -52,26 +53,22 @@
    const q=block(1,2);
    return `<p>${e(block(1).body)}</p><pre>${e(unit.formula)}</pre><p>${e(unit.gloss)}</p>
     <div class="actions">${ext('../'+item.theoryUrl,'Мінікнига')} ${ext('https://github.com/RomanMykolaichuk/MathModelingIT/blob/main/lessons/'+item.id+'/README.md','Конспект')}</div>
-    <div class="quiz"><b>${e(q.body)}</b>${q.options.split('\n').map((opt,i)=>choose('answer',String(i+1),opt)).join('')}
-    <div role="status" class="${s.answer===q.key?'tip':'bad'}" ${s.answer?'':'hidden'}>${s.answer===q.key?'Так. ':'Перегляньте рішення. '}${e(q.feedback)}</div></div>`;
+    ${lab.challenge(q.type)}
+    ${detail('Після вправи · запитання для пари', '<p>'+e(unit.quiz[0])+'</p><ol>'+unit.quiz.slice(1,4).map(v=>'<li>'+e(v)+'</li>').join('')+'</ol>'+detail('Перевірити пояснення', '<p>'+e(unit.quiz[unit.quiz[4]])+' · '+e(unit.quiz[5])+'</p>'))}`;
  }
  function trial(){
    if(!s.seen.includes(s.scenario))s.seen.push(s.scenario);
    return `<p>${e(unit.lab)}</p><section class="example"><b>${e(experiment.title)}</b><div class="actions">${experiment.opts.map((option,i)=>choose('scenario',i,option)).join('')}</div>
    <div id="labResult" aria-live="polite">${experiment.calc(s.scenario)}</div>
-   <div class="micro">Переглянуто сценаріїв · ${s.seen.length} із ${experiment.opts.length}</div></section>
+   <div class="micro">Переглянуто сценаріїв · ${s.seen.length} із ${experiment.opts.length}</div>${lab.csvButton()}</section>
    <p class="muted">${[2,5,6,7,11].includes(n)?'Еталонні результати отримано завчасно з Python на синтетичних даних.':'Модель обчислюється в браузері на синтетичних даних.'} Окремо відтворіть експеримент у Python.</p>
    ${note('Ваш прогноз · '+e(s.first))}${input('compare',block(2,2).body,'Запишіть дві умови, значення та відмінність.')}`;
  }
- const agentContext=`Працюй лише у гілці ${id.toLowerCase()}-trial власної навчальної копії. Спершу запропонуй план без запису. Дочекайся мого погодження. Не зливай PR.`;
- const missing=v=>n>=3&&n<=6&&(unit.ai.match(/\[[^\]]+\]/g)||[]).some(tag=>v.includes(tag));
  function assistant(){
    const gpt=s.ai==='ChatGPT', agent=gpt?'Codex':'Claude Code';
    const write=s.mode==='agent', rehearsal=s.mode==='practice';
    const connect=gpt?'Відкрийте Settings → Plugins → GitHub. Оберіть лише особисту навчальну копію.':'У новому чаті + → Add from GitHub виберіть свою копію і потрібний файл. Після зміни версії повторно додайте актуальний файл.';
    const target=write?(gpt?'https://chatgpt.com/codex':'https://claude.ai/code'):(gpt?'https://chatgpt.com/':'https://claude.ai/new');
-   const task=n<=6?unit.ai:'';
-   const context=write?agentContext:'Дай пораду текстом. Файли змінюю самостійно.';
    const next=write?`Після перевірки плану погодьте тільки потрібну зміну в ${agent}. Попросіть журнал, назву гілки й PR. Перевірте факт запису в GitHub. У разі відсутності прав виберіть ручну правку.`:'Застосуйте обрану пораду вручну. Зафіксуйте, з чим не погодилися.';
    return `<div class="actions">${choose('ai','ChatGPT','ChatGPT')}${choose('ai','Claude','Claude')}</div>
     <div class="actions">${choose('mode','manual','Вручну')}${choose('mode','agent',agent)}${choose('mode','practice','Репетиція')}</div>
@@ -79,11 +76,7 @@
       'Якщо у копії ще немає папки labs, розпакуйте доповнення та прочитайте README. Для звичайного чату достатньо вставити текст синтетичного файла. Не надсилайте секретів або службових матеріалів.')}
     <div class="actions">${zip} ${ext(target,'Відкрити '+(write?agent:s.ai))}</div>
     ${install}
-    <h3>${e(block(3,1).title)}</h3>${n>=7?note(e(context)):""}
-    ${n>=7?'<p>'+e(unit.ai)+'</p>':''}
-    <label for="request">Ваш запит до ${write?agent:s.ai}</label>
-    <textarea id="request" data-field="request" rows="7" maxlength="2000" placeholder="Сформулюйте мету, обмеження й критерій перевірки.">${e(s.request??(task?task+' '+context:''))}</textarea>
-    <div class="actions"><button id="copy">Копіювати запит</button><span id="copyInfo" class="tip" role="status"></span></div>
+    ${lab.prompt()}
     <p class="muted">${rehearsal?'Без доступу до чату підготуйте запит і проведіть взаємоперевірку. Чернетка не зараховується.':next}</p>
     ${input('decision','За що ви відповідаєте особисто?','Назвіть одну пораду ШІ або колеги, яку прийняли чи відхилили, і причину.')}`;
  }
@@ -129,7 +122,7 @@ plt.show()</pre><p>Якщо risk не визначено, запустіть п�
    return `${note(e(unit.sample))}${input('defense',unit.defend,'Ваші припущення, межі й висновок.')}
     <p>${e(item.transfer)}</p>${input("transfer","Як застосуєте цей метод у своєму дослідженні?","Назвіть аналогію та спосіб її перевірки.")}${rubric}
     ${n===11?'<p>Для підсумкового проєкту обґрунтуйте дві інтервенції за бюджету 70, порівняйте їх з базовою моделлю та звірте оптимум на сітці. Скористайтеся окремою рубрикою capstone.</p>':''}
-    <p>Завантажте звіт перед переходом. Покажіть свій PR та новий запуск викладачеві. Приватна адреса не відкриває стороннім доступ.</p><div class="actions">${after}</div>`;
+    ${lab.portfolio()}<p>Завантажте звіт перед переходом. Покажіть свій PR та новий запуск викладачеві. Приватна адреса не відкриває стороннім доступ.</p><div class="actions">${after}</div>`;
  }
  const pages=[first,concept,trial,assistant,work,verify,finish];
  function message(t=''){ $('notice').textContent=t }
@@ -145,7 +138,7 @@ plt.show()</pre><p>Якщо risk не визначено, запустіть п�
       <h1 id="title" tabindex="-1">${e(page.title)}</h1>
       ${s.mode==='practice'&&i>=3?'<p class="bad">Репетиція · тільки чернетка</p>':''}${pages[i]()}`;
    $('prev').hidden=i===0;
-   $('next').textContent=i===0?'Зафіксувати прогноз →':i===6?(s.mode==='practice'?'Чернетка ↓':'Звіт для захисту ↓'):'Далі →';
+   $('next').textContent=i===0?'Зафіксувати прогноз →':i===6?(s.mode==='practice'?'Чернетка ↓':'Протокол Markdown ↓'):'Далі →';
    if(i===3)s.request=$('request').value;
    save();
  }
@@ -162,12 +155,12 @@ plt.show()</pre><p>Якщо risk не визначено, запустіть п�
     case 0:
      if(!enough('guess',5))return 'Коротко поясніть прогноз до першої спроби.';
      s.first=s.guess; break;
-    case 1:if(s.answer!==block(1,2).key)return 'Ще раз перевірте вибір за поясненням.';break;
+    case 1:return lab.problem(block(1,2).type);
     case 2:
      if(s.seen.length<2)return 'Оберіть іншу умову над результатом і порівняйте обидві.';
      if(!enough('compare'))return 'Занотуйте порівняння двох умов.';break;
     case 3:
-     if(!enough('request',25)||missing(s.request))return 'Доповніть запит конкретною умовою. Замініть поля у квадратних дужках.';
+     if(lab.promptIssue())return lab.promptIssue();
      if(!enough('decision'))return 'Поясніть рішення щодо поради.';break;
     case 4:if(!enough('log'))return 'Потрібен запис фактичного запуску або пояснення труднощів для чернетки.';break;
     case 5:
@@ -181,15 +174,10 @@ plt.show()</pre><p>Якщо risk не визначено, запустіть п�
  }
  function download(draft){
    const entries=[['Прогноз',s.first||s.guess],['Умови',s.seen.map(i=>experiment.opts[i]).join(' / ')],['Порівняння',s.compare],
-    ['Сервіс та режим',s.ai+' · '+s.mode],['Запит',s.request],['Рішення щодо ШІ',s.decision],['Запуск',s.log],
+    ['Сервіс та режим',s.ai+' · '+s.mode],['Мій текст завдання',s.request],['Моя перевірка запиту',s.probe],['Рішення щодо ШІ',s.decision],['Запуск',s.log],
     ['Контрольне число',s.numeric],['PR',s.mode==='practice'?'Репетиція':s.pr],['Перевірка',s.audit],['Висновок',s.defense],['Перенесення',s.transfer]];
-   const a=document.createElement('a');
-   a.download=id+(draft?'-draft.txt':'-defense.txt');
-   const body=[course.title,draft?'Чернетка':'До захисту','Синтетичні дані. Самозвіт, потребує перевірки викладачем.',
-    ...entries.map(([k,v])=>k+' — '+(v||'…'))].join('\n\n');
-   a.href=URL.createObjectURL(new Blob([body],{type:'text/plain;charset=utf-8'}));
-   document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
-   message('Перевірте завантаження '+a.download+'. Звіт збережіть до портфоліо.');
+   lab.report(draft,entries);
+   message('Перевірте завантаження протоколу Markdown.');
  }
  function go(i){
    s.step=i;render();$('title').focus({preventScroll:true});window.scrollTo(0,0);
@@ -199,6 +187,9 @@ plt.show()</pre><p>Якщо risk не визначено, запустіть п�
    if(v&&Number.isInteger(v.step)&&Number.isInteger(v.open)&&v.step>=0&&v.step<=v.open&&v.open<7&&
       Array.isArray(v.seen)&&Number.isInteger(v.scenario)&&v.scenario>=0&&v.scenario<experiment.opts.length){
      s=v;$('persist').checked=true;
+     if(!s.research){
+       s.research=1;s.step=s.open=Math.min(1,s.step);s.upgraded=true;
+     }
    }
  }catch{}
  document.title=course.title+' · MathModelingIT 2.0';
@@ -229,23 +220,12 @@ plt.show()</pre><p>Якщо risk не визначено, запустіть п�
    if(choice){
      const v=choice==='scenario'?Number(value):value;
      if(s[choice]===v)return;
-     if(['ai','mode'].includes(choice)){
-       const previous=s.request;
-       if(previous?.includes('Працюй лише у гілці')||previous?.includes('Дай пораду текстом.')){
-         const base=previous.split(' Працюй лише у гілці')[0].split(' Дай пораду текстом.')[0];
-         if(base!==previous)s.request=base+' '+(v==='agent'||(choice==='ai'&&s.mode==='agent')?agentContext:'Дай пораду текстом. Файли змінюю самостійно.');
-       }
-     }
+     if(['ai','mode'].includes(choice)){s.prepared='';s.decision='';s.log='';s.audit='';s.pr=''}
      s[choice]=v;s.open=s.step;render();
      document.querySelector(`[data-choice="${choice}"][data-value="${value}"]`).focus();
    }
    if(b.id==='check')checkNumber();
-   if(b.id==='copy'){
-     const area=$('request');
-     if(!area.value.trim()||missing(area.value)){message('Спочатку сформулюйте власний запит і замініть поля у дужках.');return}
-     try{await navigator.clipboard.writeText(area.value);$('copyInfo').textContent='Скопійовано для вставлення у чат.'}
-     catch{area.select();$('copyInfo').textContent='Натисніть Ctrl+C або ⌘C.'}
-   }
  });
  render();
+ if(s.upgraded){message('Чернетку попередньої версії збережено. Пройдіть нову вправу та оновіть запит.');delete s.upgraded;save()}
 })();
