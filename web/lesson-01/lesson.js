@@ -3,8 +3,8 @@ const $ = id => document.getElementById(id);
 const labels = ['Прогноз','Модель','GitHub','Робота з ШІ','Правка коду','Перевірка і PR','Захист'];
 const storeKey = 'mmi-t1l1-v2.0-1';
 const zip = window.labZip || 'MyResearchLab.zip';
-const blank = () => ({step:0, reached:0, path:'real', rate:8, ai:'ChatGPT', mode:'manual'});
-let state = blank(), course;
+const blank = () => ({research:1,step:0, reached:0, path:'real', rate:8, ai:'ChatGPT', mode:'manual'});
+let state = blank(), course,lab;
 const esc = s => String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 function external(url,text) {
   return `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${text} ↗</a>`;
@@ -81,11 +81,13 @@ function intro(){
 const rubric=`<p>За кожну дію — до двох балів. 2 — самостійно з поясненням, 1 — з допомогою, 0 — немає підтвердження.</p>
 <ol><li>Показати власну гілку та PR.</li><li>Пояснити виправлення і рішення щодо поради ШІ.</li><li>Показати реальний запуск до та після зміни.</li><li>Перерахувати новий випадок і звірити з Python.</li><li>Назвати межу моделі та власну аналогію.</li></ol><p>Потрібно 7/10 та щонайменше один бал за кожну з перших чотирьох дій. Оцінює викладач.</p>`;
 function model(){
-  const [a,b,c]=blocks(1);
+  const [a,b,,c]=blocks(1);
+  lab.addTrial(120,state.rate,20);
   return `<div class="note"><b>Ваш прогноз · ${esc(state.prediction)} л</b><p>${esc(blocks(0)[0].feedback)}</p></div>
    <p>${esc(a.body)}</p><p>${esc(b.body)}</p>
    <div class="example"><div class="row"><b>Витрата, л/год</b><div class="actions">${[8,5,0].map(v=>`<button data-rate="${v}">${v}</button>`).join('')}</div></div>
    <div id="chart"></div><div id="readout" aria-live="polite"></div></div>
+   ${lab.water()}
    ${answer('time',c.body,'number')}`;
 }
 function chart(){
@@ -135,9 +137,10 @@ function assistant(){
    <div class="note">${intro} <b>Немає інтеграції?</b> Вставте в чат текст навчальних README.md і models/resource.py. Оберіть ручну правку. Не надсилайте ключі, персональні чи службові дані.</div>
    ${promptBox('access','1. Звірте маркер і код із GitHub',check)}
    <p>Переконайтеся, що ШІ бачить початкову версію файлу. Якщо доступу немає, укажіть, що додаєте обидва тексти вручну.</p>
-   ${promptBox('review','2. Попросіть проаналізувати помилку',blocks(3)[1].body+(gpt?'':' Окремо поясни ризик використання abs.'))}
+   ${lab.prompt()}
+   ${lab.challenge('verifyAI')}
    ${answer('advice','Яку пораду ви приймаєте або відхиляєте й чому?','area','Поясніть своїми словами. Не вставляйте весь чат.')}
-   ${quiz(3)}`;
+   `;
 }
 function edit(){
   const gpt=state.ai==='ChatGPT', agent=gpt?'Codex':'Claude Code';
@@ -151,7 +154,7 @@ function edit(){
    <h3>Спершу запустіть чернетку</h3><p>${esc(blocks(4)[0].body)}</p>
    ${details('Як запустити Python без термінала?',runHelp)}
    ${answer('before','Яке число стоїть після «маємо» в рядку STOP?','number')}
-   ${quiz(4)}
+   ${lab.challenge('debugLab')}
    <h3>Збережіть зміну</h3>
    <div class="actions">${choice('mode','manual','Вручну')}${state.path==='practice'?'':choice('mode','agent',agent)}</div>
    ${state.path==='practice'?'<p>Внесіть правку в копію файла або нову комірку. Збережіть чотири пробіли перед return. Поверніться до GitHub після репетиції.</p>':state.mode==='agent'?remote+details('Ручний шлях, якщо агент не зробив запис',manual):manual}
@@ -168,6 +171,7 @@ function verify(){
    ${details('Як запустити оновлений файл?',runHelp)}
    ${answer('log','Середовище й фактичний останній рядок запуску','text','Вкажіть середовище й скопіюйте рядок журналу')}
    ${answer('test',blocks(5)[1].body,'number')}
+   ${lab.challenge('workflowLab')}
    <h3>Що саме змінилося?</h3><p>${esc(blocks(5)[2].body)}</p>
    ${details('Не бачу різниці або знову отримую STOP','<p>Перевірте, чи вибрано власну копію та різні гілки. У Code перемкніться з основної на робочу гілку й перевірте, чи там новий return. Після Commit changes повторно скопіюйте весь оновлений файл. У Colab запустіть нову комірку. Якщо агент уже відкрив PR, використайте його номер і гілку.</p>')}
    ${state.path==='practice'?'<p>У репетиції пропустіть створення PR. Для захисту оберіть «Власний GitHub» на третьому кроці та пройдіть практичну частину.</p>':answer('pr','Посилання на відкритий PR у своїй копії','text','https://github.com/'+repo()+'/pull/1')}
@@ -179,6 +183,7 @@ function defense(){
    ${answer('limit','Що обмежує модель і як врахувати поповнення?','area')}
    ${answer('transfer','Ваша аналогія, параметр, спосіб перевірки','area')}
    ${details('Критерії захисту · 10 балів',rubric)}
+   ${lab.portfolio()}
    <p>Завантажте звіт і відкрийте його в текстовому редакторі. Покажіть викладачеві журнал та Files changed у своїй гілці. Приватне посилання не дає права перегляду. Не відкривайте публічний доступ.</p>
    <p class="muted">${esc(blocks(6)[0].feedback)}</p>
    ${window.lessonData && !window.courseBundle ? '' : '<a class="btn" href="../labs/index.html?lesson=2">До заняття 2 →</a>'}`;
@@ -196,10 +201,10 @@ function render(){
     $('lesson').insertAdjacentHTML('afterbegin','<p class="bad">Репетиція без GitHub · лише чернетка. Інструкції щодо GitHub можна прочитати та виконати пізніше.</p>');
   }
   if(i===1)chart();
-  if(i>=2&&i<=4)feedback();
+  if(i===2)feedback();
   $('controls').hidden=false;
   $('prev').hidden=!i;
-  $('next').textContent=i===6?(state.path==='practice'?'Зберегти чернетку ↓':'Завантажити звіт ↓'):i===0?'Перевірити прогноз →':'Далі →';
+  $('next').textContent=i===6?(state.path==='practice'?'Зберегти чернетку ↓':'Протокол Markdown ↓'):i===0?'Перевірити прогноз →':'Далі →';
   memory();
 }
 function check(){
@@ -213,6 +218,7 @@ function check(){
       }
       break;
     case 1:
+      if(!lab.planned())return 'Перевірте на графіку всі три витрати — 8, 5 та 0 л/год.';
       if(!number('time',24))return 'Шукаємо час у годинах. Поділіть початковий запас на витрату 5 л/год. Перевірте точку перетину з віссю часу.';
       break;
     case 2:
@@ -222,13 +228,13 @@ function check(){
       break;
     case 3:
       if(!has('advice',15))return 'Запишіть коротке пояснення власного рішення щодо поради ШІ (від 15 символів).';
-      if(!correct(3))return 'Оберіть дію, яка дає перевірну зміну на GitHub.';
-      break;
+      if(lab.promptIssue())return lab.promptIssue();
+      return lab.problem('verifyAI');
     case 4:
       if(!number('before',-40))return 'Потрібна фактична різниця до виправлення. Запустіть початковий файл з основної гілки й перевірте знак числа після «маємо».';
-      if(!correct(4))return 'Зіставте обраний вираз із прикладами до та після спорожнення.';
-      break;
+      return lab.problem('debugLab');
     case 5:{
+      if(lab.problem('workflowLab'))return lab.problem('workflowLab');
       if(!/\bOK\s*6\/6\b/i.test(state.log||'')||!has('log',8))return 'Зазначте середовище й рядок OK 6/6 із нового запуску. Якщо бачите STOP, перевірте гілку та файл.';
       if(!number('test',48))return 'Зі 120 л відніміть витрату за 12 годин при 6 л/год. Перевірте результат викликом функції.';
       if(state.path==='practice')break;
@@ -245,14 +251,8 @@ function report(draft){
   const rows=[['Сервіс',state.ai],['Правка',state.mode==='agent'?'Через агента':'Вручну'],['Мій прогноз, л',state.prediction],
    ['Час спорожнення при 5 л/год, год',state.time],['Моє рішення щодо ШІ',state.advice],
    ['Вихідна програма, л',state.before],['Журнал після зміни',state.log],['Контроль 120 − 6 × 12, л',state.test],
-   ['PR',state.pr],['Межі',state.limit],['Перенесення',state.transfer]];
-  const data=['MathModelingIT 2.0 · T1.L1 · '+(draft?'Чернетка':'До захисту'),'Синтетичні дані. Записи слухача. Виконання перевіряє викладач.',
-   'Резервуар 120 л без поповнення. Еталон за 20 год при 8, 5, 0 л/год — відповідно 0, 20, 120 л.',
-   ...rows.map(([k,v])=>k+' — '+(v||'…'))].join('\n\n');
-  const a=document.createElement('a');
-  a.href=URL.createObjectURL(new Blob([data],{type:'text/plain;charset=utf-8'}));
-  a.download=draft?'L1-draft.txt':'L1-defense.txt';
-  document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+   ['PR',state.path==='practice'?'Репетиція':state.pr],['Мій текст завдання',state.request],['Моя перевірка запиту',state.probe],['Межі',state.limit],['Перенесення',state.transfer]];
+  lab.report(draft,rows);
   msg(draft?'Збережіть чернетку окремо. Вона не є підтвердженням виконання.':'Звіт підготовлено до захисту. Перевірте завантаження. Оцінку виставляє викладач.');
 }
 function go(i){
@@ -260,10 +260,14 @@ function go(i){
 }
 function boot(data){
   course=data;
+  lab=globalThis.researchUI(1,course,()=>state,memory,msg);
   try{
     const saved=JSON.parse(localStorage.getItem(storeKey));
     if(saved&&Number.isInteger(saved.step)&&Number.isInteger(saved.reached)&&saved.step>=0&&saved.step<=saved.reached&&saved.reached<7&&[0,5,8].includes(saved.rate)){
       state=saved;$('persist').checked=true;
+      if(!state.research){
+        state.research=1;state.step=state.reached=Math.min(state.step,1);state.upgraded=true;
+      }
     }
   }catch{}
   if(window.lessonData && !window.courseBundle){
@@ -304,7 +308,7 @@ function boot(data){
     if(!b||b.disabled)return;
     const d=b.dataset;
     if(d.step!=null&&+d.step<=state.reached)go(+d.step);
-    if(d.rate){state.rate=+d.rate;chart();memory()}
+    if(d.rate){state.rate=+d.rate;lab.addTrial(120,state.rate,20);chart();lab.updateSeries();memory()}
     if(d.option){
       state['q'+state.step]=d.option;
       state.reached=state.step;
@@ -313,8 +317,8 @@ function boot(data){
       feedback();msg();memory();
     }
     if(d.choice&&state[d.choice]!==d.value){
-      state[d.choice]=d.value;
-      if(d.choice==='ai')state.advice='';
+      state[d.choice]=d.value;state.prepared='';
+      if(d.choice==='ai'||d.choice==='mode')Object.assign(state,{advice:'',log:'',before:'',pr:''});
       if(d.choice==='path')Object.assign(state,{repo:'',mode:'manual',pr:'',marker:'',log:'',before:'',advice:'',q2:'',q3:'',q4:''});
       state.reached=state.step;render();
       document.querySelector('[data-value="'+d.value+'"]').focus();
@@ -327,6 +331,7 @@ function boot(data){
     if(d.draft)report(true);
   });
   render();
+  if(state.upgraded){msg('Ваші записи збережено. Пройдіть нові вправи, починаючи із серії проб.');delete state.upgraded;memory()}
 }
 (window.lessonData?Promise.resolve(window.lessonData):fetch('course.json').then(r=>r.json())).then(boot).catch(()=>{
   $('lesson').textContent='Не вдалося завантажити заняття. Відкрийте версію із сайту або автономний файл MathModelingIT-L1.html. Для локального сайту використайте HTTP-сервер.';

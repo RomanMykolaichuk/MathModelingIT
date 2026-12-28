@@ -31,6 +31,8 @@ def build(offline=None):
                                 '<style>' + (WEB / 'lesson.css').read_text(encoding='utf-8') + '</style>')
         source = source.replace('<script src="../lab-engine.js"></script>',
                                 '<script>' + (WEB.parent / 'lab-engine.js').read_text(encoding='utf-8') + '</script>')
+        source = source.replace('<script src="../labs/research-ui.js"></script>',
+                                '<script>' + (WEB.parent / 'labs/research-ui.js').read_text(encoding='utf-8') + '</script>')
         source = source.replace('<script src="lesson.js"></script>',
                                 '<script>window.lessonData=' + course.replace('<',r'\u003c') +
                                 ';window.labZip="data:application/zip;base64,' + encoded +
