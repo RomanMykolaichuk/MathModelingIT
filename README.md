@@ -1,6 +1,6 @@
 # MathModelingIT
 
-**[Заняття 1 · GitHub та ШІ](docs/Lesson01-UK.md)** · [Шаблон MyResearchLab](templates/MyResearchLab/) · [Редтім першого заняття](docs/Lesson01-Red-Team-UK.md)
+**[11 практикумів MathModelingIT 2.0](docs/Workshops-UK.md)** · [Файли L02–L11](practice/) · **[Заняття 1 · GitHub та ШІ](docs/Lesson01-UK.md)** · [Шаблон MyResearchLab](templates/MyResearchLab/) · [Редтім першого заняття](docs/Lesson01-Red-Team-UK.md)
 
 Навчальний репозиторій дисципліни з математичного моделювання для **ад’юнктів**.
 
@@ -95,7 +95,7 @@ GitHub Actions workflow `.github/workflows/course-ci.yml` перевіряє:
 
 ## MathModelingIT Lab — interactive course layer
 
-Каталог `web/` тепер є єдиним браузерним шаром для всіх 11 занять. Три лабораторії — **T1.L1, T2.L4, T2.L5** — мають повний інтерактивний цикл **Predict → Run → Explain → Break → Transfer**; решта занять представлені в course map і ведуть до Python lesson packages.
+Каталог `web/` об’єднує 11 інтерактивних практикумів. Для **T1.L1, T2.L4, T2.L5** збережено додаткові тренажери на головній сторінці.
 
 Платформа має режими **Student / Instructor**, локальне збереження прогресу та рефлексій, export JSON і накопичуваний model passport. Математичні функції винесені у `web/lab-engine.js`.
 

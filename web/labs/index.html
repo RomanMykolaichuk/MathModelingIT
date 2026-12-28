@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Практикум · MathModelingIT 2.0</title>
+<link rel="stylesheet" href="../lesson-01/lesson.css">
+<link rel="stylesheet" href="lab.css">
+</head>
+<body>
+<header><div class="wrap">
+ <div class="brand"><svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#14283e"/><path d="M7 24V12L18 24L29 12V24" fill="none" stroke="#70b7ff" stroke-width="2.5"/><circle cx="18" cy="11" r="2" fill="#f2c94c"/></svg>MathModelingIT <small>2.0</small></div>
+ <div class="actions"><a href="../index.html#catalog">Усі заняття</a><button id="guide">Допомога</button></div>
+</div></header>
+<div id="layout" class="wrap">
+ <aside>
+  <div class="tag" id="code"></div><h2 id="name"></h2><p id="official" class="muted"></p>
+  <div class="track"><div id="fill"></div></div><p id="progress"></p>
+  <nav aria-label="Етапи заняття" id="steps"></nav>
+  <div id="memory"><label><input id="persist" type="checkbox"> Зберігати на цьому ПК</label>
+  <p id="storeNote"></p><button id="draft">Чернетка ↓</button> <button id="reset">Почати спочатку</button></div>
+ </aside>
+ <main id="main">
+  <div id="lesson"><p>Завантаження практикуму…</p></div>
+  <div id="notice" role="status" aria-live="polite"></div>
+  <div id="controls"><button id="prev">← Назад</button><button id="next" class="primary">Далі →</button></div>
+ </main>
+</div>
+<footer class="wrap"><span>Digital Research Lab · Синтетичні дані</span><a href="MyResearchLab-02-11.zip" download>Практичні файли ↓</a><a id="source">Проєкт ContentCreator ↓</a></footer>
+<dialog id="help" aria-labelledby="help-title">
+ <form method="dialog"><button>Закрити ×</button></form>
+ <h2 id="help-title">Як продовжити?</h2>
+ <details open><summary>Починаю з цього заняття</summary><p>Виконайте <a href="../lesson-01/index.html">заняття 1</a> для створення власної копії. Завантажте <a href="MyResearchLab-02-11.zip" download>доповнення L02–L11</a>. Без акаунта почніть з репетиції. Для неї потрібен локальний запуск або дозволений навчальний notebook.</p></details>
+ <details><summary>Гілки та зміни</summary><p>У власному репозиторії GitHub натисніть Code → main, введіть унікальну назву гілки й виберіть Create branch. Перевірте її назву над файлами. Upload files → Commit changes зберігає файли лише в обраній гілці. Створіть Pull request, щоб запропонувати об’єднання.</p></details>
+ <details><summary>Немає доступу до ШІ або GitHub</summary><p>Спробуйте ручний маршрут. Якщо чат недоступний, напишіть запит і попросіть колегу проаналізувати модель. Позначте заміну в описі виконання та завершіть у режимі репетиції. Завантажена чернетка не є підтвердженням виконання.</p></details>
+ <details><summary>Середовище не бачить бібліотеку</summary><p>У VS Code перевірте Python: Select Interpreter. Повторіть створення середовища з labs/requirements.txt за README з архіву. Якщо в закладі встановлення обмежене, використайте підготовлений комп’ютер. Для Jupyter перевірте, що активне ядро має потрібні пакети.</p></details>
+ <details><summary>Де мої відповіді?</summary><p>Для збереження між сеансами увімкніть відповідну опцію на власному пристрої. Якщо браузер блокує сховище, завантажте чернетку перед закриттям. Файл читається як текст. Перенесіть записи з нього вручну.</p></details>
+</dialog>
+<script src="../course-catalog.js"></script><script src="../lab-engine.js"></script>
+<script src="content.js"></script><script src="course.js"></script>
+<script src="results.js"></script><script src="experiments.js"></script><script src="player.js"></script>
+</body></html>

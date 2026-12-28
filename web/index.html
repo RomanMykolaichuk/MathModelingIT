@@ -11,15 +11,15 @@
   <header class="hero">
     <div class="hero-inner">
       <div>
-        <p class="eyebrow">MATHMODELINGIT · RESEARCH LAB</p>
+        <p class="eyebrow">MATHMODELINGIT 2.0 · RESEARCH LAB</p>
         <h1>Від припущення до доказу</h1>
-        <p class="lead">Прогнозуйте, запускайте експеримент, пояснюйте результат, знаходьте межу придатності моделі й переносіть метод на власне дослідження.</p>
+        <p class="lead">Створіть власну лабораторію на GitHub. Разом із ChatGPT або Claude перетворіть гіпотезу на код, перевірте результат і перенесіть метод у своє дослідження.</p>
         <a class="resource-button theory-button" href="lesson-01/index.html">Почати заняття 1 · GitHub і ШІ →</a>
       </div>
       <div class="hero-side">
         <div class="hero-badge">
           <strong>11 занять</strong>
-          <span>3 інтерактивні лабораторії · Python source of truth</span>
+          <span>11 практикумів по 90 хв · один MyResearchLab</span>
         </div>
         <div class="mode-switch" aria-label="Режим платформи">
           <button type="button" data-mode-button="student" class="active">Student</button>
@@ -50,12 +50,12 @@
     <section id="catalog" class="lab-section">
       <div class="section-heading">
         <div><p class="eyebrow">COURSE MAP</p><h2>11 дослідницьких лабораторій</h2></div>
-        <p>Три заняття вже мають повний браузерний експеримент. Решта включені в єдину карту курсу та ведуть до чинного Python-пакета.</p>
+        <p>Почніть з першого заняття. Для наступних десяти один раз завантажте приклади Python і Jupyter.<br><a class="lab-pack" href="labs/MyResearchLab-02-11.zip" download>Файли для занять 2–11 ↓</a></p>
       </div>
       <div id="course-catalog" class="catalog-grid"></div>
       <aside class="panel instructor-only instructor-note">
         <strong>Instructor mode</strong>
-        <p>Каталог показує не «11 тем», а 11 різних типів дослідницької поведінки. Розширювати інтерактивність варто лише після того, як для кожного заняття визначені контрольний сценарій, контрприклад і research-transfer результат.</p>
+        <p>На заняттях 1–2 дайте готовий запит, на 3–6 запропонуйте доповнити шаблон, із 7-го попросіть сформулювати завдання самостійно. Для захисту оберіть нову умову та перевірте запуск, зміни у власній гілці й обґрунтування рішення.</p>
       </aside>
     </section>
 
@@ -137,8 +137,8 @@
           <h3>Run · delay experiment</h3>
           <label>Робота
             <select id="delay-task">
-              <option>A</option><option>B</option><option selected>C</option>
-              <option>D</option><option>E</option><option>F</option><option>G</option>
+              <option value="A">A</option><option value="B">B</option><option value="C" selected>C</option>
+              <option value="D">D</option><option value="E">E</option><option value="F">F</option><option value="G">G</option>
             </select>
           </label>
           <label>Додаткова затримка <output id="delay-out"></output>
@@ -249,6 +249,7 @@
   </footer>
 
   <script src="course-catalog.js"></script>
+  <script src="labs/content.js"></script>
   <script src="lab-engine.js"></script>
   <script src="app.js"></script>
 </body>

@@ -83,7 +83,7 @@ TOPSIS:
 
 Змінюємо вагу `reliability` від 0.10 до 0.45, а решту ваг пропорційно перенормовуємо.
 
-При `w_reliability = 0.10` WSM обирає **B**, тоді як TOPSIS усе ще обирає **C**.
+При `w_reliability = 0.10` WSM дає **нічию B і C** (по 0,54 із допуском 10⁻¹⁰), тоді як TOPSIS усе ще обирає **C**.
 
 Отже, ranking є функцією:
 `data + criterion types + weights + aggregation method`.

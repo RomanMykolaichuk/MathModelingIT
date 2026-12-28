@@ -18,7 +18,7 @@
     },
     "low_reliability": {
       "reliability_weight": 0.10,
-      "expected_wsm_top": "B",
+      "expected_wsm_leaders": ["B", "C"],
       "expected_topsis_top": "C"
     }
   }

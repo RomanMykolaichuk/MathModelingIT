@@ -1,5 +1,18 @@
 "use strict";
 
+const store = {
+  getItem(key) { try { return localStorage.getItem(key); } catch { return null; } },
+  setItem(key, value) {
+    try { localStorage.setItem(key, value); } catch {
+      if (document.getElementById('storage-warning')) return;
+      const p = document.createElement('p');
+      p.id = 'storage-warning';
+      p.setAttribute('role', 'status');
+      p.textContent = 'Збереження у браузері недоступне. Експортуйте записи до закриття сторінки.';
+      document.querySelector('main').prepend(p);
+    }
+  }
+};
 const E = globalThis.MathModelingLab;
 const CATALOG = globalThis.MathModelingCatalog || [];
 const $ = (id) => document.getElementById(id);
@@ -55,23 +68,34 @@ function networkSvg(result) {
   return out+"</svg>";
 }
 
+function savedStep(index) {
+  const id="L"+String(index+1).padStart(2,"0");
+  const key=index===0?"mmi-t1l1-v2.0-1":"mmi-v2-"+id+"-1";
+  try {
+    const step=JSON.parse(store.getItem(key))?.step;
+    return Number.isInteger(step)&&step>=0&&step<7 ? step+1 : null;
+  } catch {return null;}
+}
+
 function renderCatalog() {
   const root=$("course-catalog");
   root.innerHTML="";
-  CATALOG.forEach(item=>{
+  CATALOG.forEach((item,index)=>{
     const card=document.createElement("article");
     card.className="panel catalog-card";
     const source="https://github.com/RomanMykolaichuk/MathModelingIT/tree/main/lessons/"+item.id;
-    const status=item.status==="interactive"?"інтерактивна лабораторія":"Python package";
+    const saved=savedStep(index);
+    const tech=index===0?"GitHub · перший PR · ШІ":globalThis.workshops[index+1].tech;
     card.innerHTML=
       '<span class="catalog-code">'+item.code+'</span>'+
-      '<span class="catalog-status '+item.status+'">'+status+'</span>'+
+      '<span class="catalog-status interactive">'+(saved?'Збережено · етап '+saved+' з 7':'Практикум 2.0 · 90 хв')+'</span>'+
       '<h3>'+item.title+'</h3>'+
-      '<p><strong>Challenge:</strong> '+item.challenge+'</p>'+
-      '<p class="instructor-only"><strong>Transfer:</strong> '+item.transfer+'</p>'+
+      '<strong class="catalog-tech">'+tech+'</strong>'+
+      '<p>'+item.challenge+'</p>'+
+      '<p class="instructor-only"><strong>До дисертації</strong> · '+item.transfer+'</p>'+
       '<div class="catalog-actions">'+
-      (item.workshop?'<a class="primary" href="'+item.workshop+'">Заняття 1 · GitHub і ШІ</a>':'')+
-      (item.status==="interactive"?'<a class="primary" href="'+item.anchor+'">Відкрити Lab</a>':'')+
+      '<a class="primary" href="'+item.workshop+'"> '+(saved?'Продовжити':'Почати')+' заняття '+(index+1)+' →</a>'+
+      (item.anchor?'<a href="'+item.anchor+'">Додатковий тренажер</a>':'')+
       (item.notesUrl?'<a href="'+item.notesUrl+'" target="_blank" rel="noopener noreferrer">Конспект ↗</a>':'')+
       (item.theoryUrl?'<a href="'+item.theoryUrl+'" target="_blank" rel="noopener noreferrer">Теорія ↗</a>':'')+
       (item.instructionPdf?'<a href="'+item.instructionPdf+'" target="_blank" rel="noopener noreferrer">PDF-інструкція ↗</a>':'')+
@@ -84,7 +108,7 @@ function renderCatalog() {
 function setMode(mode) {
   const normalized=mode==="instructor"?"instructor":"student";
   document.body.dataset.mode=normalized;
-  localStorage.setItem("mmi-mode",normalized);
+  store.setItem("mmi-mode",normalized);
   qsa("[data-mode-button]").forEach(btn=>btn.classList.toggle("active",btn.dataset.modeButton===normalized));
 }
 
@@ -191,19 +215,21 @@ function renderMcda() {
     bars.appendChild(row);
   });
 
+  const leaders=ranked=>ranked.filter(([,v])=>ranked[0][1]-v<=1e-10).map(([n])=>n);
   const wsmWinners=new Set(), topsisWinners=new Set();
   for(let x=.10;x<=.4501;x+=.01){
     const w=E.focusedWeights(x);
-    wsmWinners.add(E.rank(E.wsm(w))[0][0]);
-    topsisWinners.add(E.rank(E.topsis(w))[0][0]);
+    leaders(E.rank(E.wsm(w))).forEach(n=>wsmWinners.add(n));
+    leaders(E.rank(E.topsis(w))).forEach(n=>topsisWinners.add(n));
   }
-  const disagree=wsm[0][0]!==topsis[0][0];
-  $("mcda-insight").textContent=(disagree?"Методи не погоджуються щодо лідера. ":"Методи мають спільного лідера. ")+
+  const a=leaders(wsm), b=leaders(topsis);
+  $("mcda-insight").textContent="Лідери WSM — "+a.join(" і ")+". TOPSIS — "+b.join(" і ")+". "+
+    (a.length>1?"WSM дає нічию з допуском 10⁻¹⁰. ":"")+
     "У діапазоні reliability 0.10–0.45 WSM дає лідерів "+Array.from(wsmWinners).join(", ")+
     ", TOPSIS — "+Array.from(topsisWinners).join(", ")+". Висновок має бути умовним.";
 
   mcdaState={
-    reliability_weight:rel,weights,wsm,topsis,
+    reliability_weight:rel,weights,wsm,topsis,wsm_leaders:a,topsis_leaders:b,
     wsm_winners_in_range:Array.from(wsmWinners),
     topsis_winners_in_range:Array.from(topsisWinners),
     reflection:reflectionFor("mcda")
@@ -221,9 +247,9 @@ function reflectionFor(prefix) {
 function setupReflections() {
   qsa("[data-reflection]").forEach(el=>{
     const key="mmi-reflection-"+el.id;
-    el.value=localStorage.getItem(key)||"";
+    el.value=store.getItem(key)||"";
     el.addEventListener("input",()=>{
-      localStorage.setItem(key,el.value);
+      store.setItem(key,el.value);
       if(el.id.startsWith("resource-")) renderResource();
       if(el.id.startsWith("network-")) renderNetwork();
       if(el.id.startsWith("mcda-")) renderMcda();
@@ -234,8 +260,8 @@ function setupReflections() {
 function setupProgress() {
   qsa("[data-progress]").forEach(box=>{
     const key="mmi-progress-"+box.dataset.progress;
-    box.checked=localStorage.getItem(key)==="1";
-    box.addEventListener("change",()=>localStorage.setItem(key,box.checked?"1":"0"));
+    box.checked=store.getItem(key)==="1";
+    box.addEventListener("change",()=>store.setItem(key,box.checked?"1":"0"));
   });
 }
 
@@ -248,7 +274,7 @@ function passportData() {
 }
 function loadPassport() {
   try {
-    const data=JSON.parse(localStorage.getItem("mmi-passport")||"{}");
+    const data=JSON.parse(store.getItem("mmi-passport")||"{}");
     passportIds.forEach(id=>{
       const key=id.replace("p-","");
       if(data[key]) $(id).value=data[key];
@@ -258,6 +284,7 @@ function loadPassport() {
 function courseProgress() {
   return {
     mode:document.body.dataset.mode,
+    savedWorkshopSteps:CATALOG.map((lesson,i)=>({code:lesson.code,step:savedStep(i)})),
     completed:Object.fromEntries(qsa("[data-progress]").map(box=>[box.dataset.progress,box.checked])),
     reflections:{
       resource:reflectionFor("resource"),
@@ -282,7 +309,7 @@ qsa("[data-export]").forEach(btn=>btn.addEventListener("click",()=>{
 }));
 
 $("passport-save").addEventListener("click",()=>{
-  localStorage.setItem("mmi-passport",JSON.stringify(passportData()));
+  store.setItem("mmi-passport",JSON.stringify(passportData()));
   $("passport-status").textContent="Збережено у цьому браузері.";
 });
 $("passport-export").addEventListener("click",()=>downloadJson(
@@ -295,10 +322,12 @@ $("progress-export").addEventListener("click",()=>downloadJson(
 ));
 
 renderCatalog();
-setMode(localStorage.getItem("mmi-mode")||"student");
+setMode(store.getItem("mmi-mode")||"student");
 setupReflections();
 setupProgress();
 loadPassport();
 renderResource();
 renderNetwork();
 renderMcda();
+
+window.addEventListener("pageshow", event=>{if(event.persisted)renderCatalog();});
