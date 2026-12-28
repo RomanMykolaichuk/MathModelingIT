@@ -206,3 +206,12 @@ body[data-mode="instructor"] .instructor-only { display: block; }
 
 .resource-button.theory-button { border-color: rgba(112,183,255,.55); }
 .resource-button.theory-button:hover { border-color: var(--accent-2); background: rgba(112,183,255,.10); }
+.catalog-tech,.lab-pack { color:var(--accent-2); font-size: .94rem; line-height:1.45; }
+.lab-pack { display:inline-block; padding:10px 0; font-weight:700; }
+.catalog-card { min-width:0; overflow-wrap:anywhere; }
+.catalog-actions a.primary { width:100%; text-align:center; padding:12px; }
+.catalog-actions a.primary:hover { background:#ffe188; }
+.catalog-actions a:focus-visible,.lab-pack:focus-visible { outline:3px solid var(--accent-2); outline-offset:3px; }
+.catalog-actions a:not(.primary){ font-size:.83rem; }
+#storage-warning { color:var(--warn); }
+

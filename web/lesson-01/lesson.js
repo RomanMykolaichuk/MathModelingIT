@@ -56,19 +56,19 @@ function feedback(){
   $('feedback').textContent=ok?'Так. '+blocks(i).find(x=>x.type==='single').feedback:retry[i];
 }
 const drawing=`<svg class="tank" viewBox="0 0 320 285" role="img" aria-label="Схема резервуара з початковим запасом 120 л та витратою 8 л за годину">
- <defs><pattern id="net" width="18" height="18" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1" fill="#376069"/></pattern>
- <linearGradient id="water" x2="0" y2="1"><stop stop-color="#81ecce"/><stop offset="1" stop-color="#26ae9a"/></linearGradient></defs>
+ <defs><pattern id="net" width="18" height="18" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1" fill="#2a435b"/></pattern>
+ <linearGradient id="water" x2="0" y2="1"><stop stop-color="#8ec8ff"/><stop offset="1" stop-color="#4094e6"/></linearGradient></defs>
  <rect width="320" height="285" fill="url(#net)"/>
  <g fill="#d6f8f2" font-family="monospace" font-size="12"><text x="22" y="30">S₀  /  РЕЗЕРВУАР</text><text x="236" y="30">t = 0</text></g>
  <path d="M202 203H270V226" stroke="#b5e1db" stroke-width="12" fill="none"/>
- <path d="M65 75V207C65 239 205 239 205 207V75" fill="#1a5055" stroke="#c3f7ef" stroke-width="2"/>
+ <path d="M65 75V207C65 239 205 239 205 207V75" fill="#14283e" stroke="#9fcdf7" stroke-width="2"/>
  <path d="M71 103V204C71 230 199 230 199 204V103" fill="url(#water)"/>
- <ellipse cx="135" cy="103" rx="64" ry="17" fill="#b1f8e4"/>
- <ellipse cx="135" cy="75" rx="70" ry="19" fill="none" stroke="#c3f7ef" stroke-width="2"/>
+ <ellipse cx="135" cy="103" rx="64" ry="17" fill="#bcdfff"/>
+ <ellipse cx="135" cy="75" rx="70" ry="19" fill="none" stroke="#9fcdf7" stroke-width="2"/>
  <path d="M47 104H60M51 129H60M47 154H60M51 179H60M47 204H60" stroke="#dbfff7" stroke-width="2"/>
- <text x="135" y="169" text-anchor="middle" font-size="29" fill="#123842" font-weight="700">120 л</text>
- <path d="M270 232q-13 17 0 18q13-1 0-18" fill="#82eccf"/>
- <text x="226" y="188" fill="#ffca94" font-size="17" font-weight="600">8 л/год</text>
+ <text x="135" y="169" text-anchor="middle" font-size="29" fill="#08121f" font-weight="700">120 л</text>
+ <path d="M270 232q-13 17 0 18q13-1 0-18" fill="#70b7ff"/>
+ <text x="226" y="188" fill="#f2c94c" font-size="17" font-weight="600">8 л/год</text>
  <text x="24" y="264" fill="#d5f5ef" font-size="13">Без поповнення</text></svg>`;
 function intro(){
   return `<div class="split"><div><p class="lead">${esc(blocks(0)[0].body)}</p>
@@ -91,13 +91,13 @@ function model(){
 function chart(){
   const v=state.rate, engine=window.MathModelingLab, stock=t=>engine.resourceValue(t,120,v);
   const time=engine.depletionTime(120,v);
-  let svg='<svg viewBox="0 0 520 206" role="img" aria-label="Залишок у літрах за 30 годин"><g font-size="14" fill="#395962">';
-  for(const h of [0,40,80,120])svg+=`<path d="M46 ${166-h}h450" stroke="#ccdbd7"/><text x="6" y="${171-h}">${h}</text>`;
+  let svg='<svg viewBox="0 0 520 206" role="img" aria-label="Залишок у літрах за 30 годин"><g font-size="14" fill="#edf4fb">';
+  for(const h of [0,40,80,120])svg+=`<path d="M46 ${166-h}h450" stroke="#425f79"/><text x="6" y="${171-h}">${h}</text>`;
   for(const t of [0,5,10,15,20,25,30])svg+=`<text x="${46+15*t}" y="188" text-anchor="middle">${t}</text>`;
   $('chart').innerHTML=svg+`<text x="6" y="22">л</text><text x="467" y="22">год</text></g>
-   <path d="M346 34V166" stroke="#99521e" stroke-dasharray="4 4"/>
-   <polyline points="${Array.from({length:31},(_,i)=>[46+i*15,166-stock(i)].join(',')).join(' ')}" fill="none" stroke="#087061" stroke-width="4"/>
-   <circle cx="346" cy="${166-stock(20)}" r="6" fill="#be552c"/></svg>`;
+   <path d="M346 34V166" stroke="#ffbd6a" stroke-dasharray="4 4"/>
+   <polyline points="${Array.from({length:31},(_,i)=>[46+i*15,166-stock(i)].join(',')).join(' ')}" fill="none" stroke="#70b7ff" stroke-width="4"/>
+   <circle cx="346" cy="${166-stock(20)}" r="6" fill="#f2c94c"/></svg>`;
   $('readout').textContent=`За 20 год залишиться ${stock(20)} л. ${v?'Спорожнення через '+time+' год.':'Без витрати запас сталий. Ділити на нуль не можна.'}`;
   document.querySelectorAll('[data-rate]').forEach(el=>el.setAttribute('aria-pressed',String(+el.dataset.rate===v)));
 }
@@ -180,7 +180,8 @@ function defense(){
    ${answer('transfer','Ваша аналогія, параметр, спосіб перевірки','area')}
    ${details('Критерії захисту · 10 балів',rubric)}
    <p>Завантажте звіт і відкрийте його в текстовому редакторі. Покажіть викладачеві журнал та Files changed у своїй гілці. Приватне посилання не дає права перегляду. Не відкривайте публічний доступ.</p>
-   <p class="muted">${esc(blocks(6)[0].feedback)}</p>`;
+   <p class="muted">${esc(blocks(6)[0].feedback)}</p>
+   ${window.lessonData && !window.courseBundle ? '' : '<a class="btn" href="../labs/index.html?lesson=2">До заняття 2 →</a>'}`;
 }
 const pages=[intro,model,github,assistant,edit,verify,defense];
 function render(){
@@ -265,7 +266,7 @@ function boot(data){
       state=saved;$('persist').checked=true;
     }
   }catch{}
-  if(window.lessonData){
+  if(window.lessonData && !window.courseBundle){
     $('home').href='https://github.com/RomanMykolaichuk/MathModelingIT';
     $('home').target='_blank';$('home').rel='noopener';
     $('source').href='data:application/json;charset=utf-8,'+encodeURIComponent(JSON.stringify(data,null,2));

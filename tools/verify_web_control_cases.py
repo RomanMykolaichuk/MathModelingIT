@@ -6,7 +6,6 @@ from pathlib import Path
 import sys
 
 import pandas as pd
-import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 CASES = json.loads((ROOT / "web" / "control-cases.json").read_text(encoding="utf-8"))
@@ -84,6 +83,9 @@ for key in ("baseline", "low_reliability"):
         assert wsm.ranking == c["expected_wsm_ranking"]
     if "expected_topsis_ranking" in c:
         assert top.ranking == c["expected_topsis_ranking"]
+    if "expected_wsm_leaders" in c:
+        best = wsm.scores.max()
+        assert sorted(k for k,v in wsm.scores.items() if best-v <= 1e-10) == c["expected_wsm_leaders"]
     if "expected_wsm_top" in c:
         assert wsm.ranking[0] == c["expected_wsm_top"]
     if "expected_topsis_top" in c:
@@ -94,3 +96,7 @@ for key in ("baseline", "low_reliability"):
         assert_close(top.scores["C"], c["expected_topsis_c"], 1e-9)
 
 print("Python control cases: PASS")
+
+if __name__ == "__main__":
+    from verify_workshops import main as verify_workshops
+    verify_workshops()

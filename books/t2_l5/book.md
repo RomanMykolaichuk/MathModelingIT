@@ -713,10 +713,10 @@ w_{reliability}=0.25.
 w_{reliability}=0.10
 \]
 
-WSM обирає:
+WSM дає нічию з допуском 10⁻¹⁰. Перший елемент відсортованого масиву не доводить переваги:
 
 \[
-B.
+S_B=S_C=0.54.
 \]
 
 TOPSIS продовжує обирати:
@@ -1125,7 +1125,7 @@ s = one_factor_sensitivity(
 
 ~~~text
 reliability = 0.10
-WSM top = B
+WSM top = B, C (0.54)
 TOPSIS top = C
 ~~~
 
@@ -1211,10 +1211,10 @@ C_C\approx0.5869.
 w_{reliability}=0.10
 \]
 
-WSM leader:
+Спільні лідери WSM:
 
 \[
-B.
+B, C.
 \]
 
 TOPSIS leader:
@@ -1529,7 +1529,7 @@ w_{rel}=0.25.
 w_{rel}=0.10
 \]
 
-WSM leader — B.
+WSM дає нічию B і C.
 
 При трохи більшому значенні baseline dataset уже повертає C на перше місце.
 
@@ -1545,7 +1545,7 @@ WSM leader — B.
 
 А не лише:
 
-> при 0.10 B, при 0.25 C.
+> при 0.10 B і C, при 0.25 C.
 
 ---
 
@@ -1739,7 +1739,7 @@ MCDA не повинна починатися з weights.
 
 Наприклад:
 
-> За baseline matrix, benefit/cost classification та weights C є першою за WSM і TOPSIS. При reliability weight 0.10 WSM leader змінюється на B, тоді як TOPSIS залишає C. У Dirichlet robustness з concentration=80 C посідає перше місце приблизно у 94% WSM і 85% TOPSIS runs. Це свідчить про високу, але не абсолютну stability у межах заданої uncertainty model.
+> За baseline matrix, benefit/cost classification та weights C є першою за WSM і TOPSIS. При reliability weight 0.10 B наздоганяє C за WSM, тоді як TOPSIS залишає C. У Dirichlet robustness з concentration=80 C посідає перше місце приблизно у 94% WSM і 85% TOPSIS runs. Це свідчить про високу, але не абсолютну stability у межах заданої uncertainty model.
 
 Такий conclusion значно науковіший, ніж:
 
@@ -2126,7 +2126,7 @@ Sensitivity дає відповідь.
 
 Він каже:
 
-> «C перша за baseline WSM і TOPSIS. Але methods по-різному розташовують A, D і B. Якщо weight reliability знизити до 0.10, WSM ставить B першою. При stochastic perturbation weights C залишається першою приблизно у 94% WSM і 85% TOPSIS runs».
+> «C перша за baseline WSM і TOPSIS. Але methods по-різному розташовують A, D і B. Якщо weight reliability знизити до 0.10, B і C ділять перше місце за WSM. При stochastic perturbation weights C залишається першою приблизно у 94% WSM і 85% TOPSIS runs».
 
 Тепер рішення виглядає інакше.
 
@@ -2196,7 +2196,7 @@ Numerical precision не замінює якість assumptions.
 
 Ще сильніше:
 
-> За baseline criteria, types і weights C посідає перше місце як у WSM, так і TOPSIS; однак порядок інших alternatives залежить від method, а one-factor sensitivity показує, що при reliability weight 0.10 WSM leader змінюється на B.
+> За baseline criteria, types і weights C посідає перше місце як у WSM, так і TOPSIS; однак порядок інших alternatives залежить від method, а one-factor sensitivity показує, що при reliability weight 0.10 B наздоганяє C за WSM.
 
 Ще повніше:
 
@@ -2246,7 +2246,7 @@ Numerical precision не замінює якість assumptions.
 
 ### Explain
 
-Поясніть, чому WSM перейшов до B, а TOPSIS — ні.
+Поясніть, чому WSM дає нічию B і C, а TOPSIS зберігає C.
 
 ### Break
 
