@@ -4,7 +4,7 @@ globalThis.MathModelingCatalog = [
   {
     id:"t1_l1", code:"T1.L1", topic:1,
     title:"Форма і принципи представлення математичних моделей",
-    status:"interactive", anchor:"#resource",
+    status:"interactive", anchor:"#resource", workshop:"lesson-01/index.html",
     notesUrl:"https://github.com/RomanMykolaichuk/MathModelingIT/blob/main/lessons/t1_l1/README.md",
     theoryUrl:"books/t1_l1/index.html",
     instructionPdf:"instructions/t1_l1_lab_instruction.pdf",
