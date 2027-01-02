@@ -90,7 +90,7 @@ function renderCatalog() {
     const action=task?({verifyAI:"Перевірте три тези ШІ",debugLab:"Знайдіть хибну правку",workflowLab:"Відновіть послідовність дій"})[task.type]:"Проведіть три проби й виправте модель";
     card.innerHTML=
       '<span class="catalog-code">'+item.code+'</span>'+
-      '<span class="catalog-status interactive">'+(saved?'Збережено · етап '+saved+' з 7':'Практикум 2.0 · 90 хв')+'</span>'+
+      '<span class="catalog-status interactive">'+(saved?'Збережено · етап '+saved+' з 7':'Практикум 2.1 · 90 хв')+'</span>'+
       '<h3>'+item.title+'</h3>'+
       '<strong class="catalog-tech">'+tech+'</strong>'+
       '<p>'+item.challenge+'</p>'+

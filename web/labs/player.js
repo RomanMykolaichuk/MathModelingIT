@@ -135,7 +135,7 @@ plt.show()</pre><p>Якщо risk не визначено, запустіть п�
    $('fill').style.width=(i+1)*100/7+'%';
    $('progress').textContent=`Етап ${i+1} із 7`;
    $('lesson').innerHTML=`<div class="row"><span class="tag">${id} · ${names[i]}</span><span class="pill">${page.minutes} хв</span></div>
-      <h1 id="title" tabindex="-1">${e(page.title)}</h1>
+      <h1 id="title" tabindex="-1">${e(page.title)}</h1>${lab.adaptive()}
       ${s.mode==='practice'&&i>=3?'<p class="bad">Репетиція · тільки чернетка</p>':''}${pages[i]()}`;
    $('prev').hidden=i===0;
    $('next').textContent=i===0?'Зафіксувати прогноз →':i===6?(s.mode==='practice'?'Чернетка ↓':'Протокол Markdown ↓'):'Далі →';
@@ -147,6 +147,7 @@ plt.show()</pre><p>Якщо risk не визначено, запустіть п�
    const ok=/^[+-]?\d+(\.\d+)?$/.test(raw) && Math.abs(Number(raw)-Number(field.key))<=Number(field.tolerance);
    $('feedback').textContent=(ok?'Правильно. ':'Спробуйте ще. ')+field.feedback;
    $('feedback').className=ok?'tip':'bad';
+   if(!ok && raw)lab.support();
    return ok;
  }
  function validate(){
@@ -187,12 +188,12 @@ plt.show()</pre><p>Якщо risk не визначено, запустіть п�
    if(v&&Number.isInteger(v.step)&&Number.isInteger(v.open)&&v.step>=0&&v.step<=v.open&&v.open<7&&
       Array.isArray(v.seen)&&Number.isInteger(v.scenario)&&v.scenario>=0&&v.scenario<experiment.opts.length){
      s=v;$('persist').checked=true;
-     if(!s.research){
+     if(!s.research || (s.open>1 && !s.route)){
        s.research=1;s.step=s.open=Math.min(1,s.step);s.upgraded=true;
      }
    }
  }catch{}
- document.title=course.title+' · MathModelingIT 2.0';
+ document.title=course.title+' · MathModelingIT 2.1';
  $('name').textContent=unit.title;$('code').textContent=item.code+' · 90 хв';$('official').textContent=item.title;
  $('source').download='MathModelingIT-'+id+'.json';
  $('source').setAttribute('href','data:application/json;charset=utf-8,'+encodeURIComponent(JSON.stringify(course,null,2)));
@@ -202,6 +203,7 @@ plt.show()</pre><p>Якщо risk не визначено, запустіть п�
  $('draft').onclick=()=>download(true);
  $('prev').onclick=()=>{if(s.step)go(s.step-1)};
  $('next').onclick=()=>{
+   if(lab.pending()){message('Завершіть адаптивну пробу на початку етапу.');return}
    const error=validate();
    if(error){message(error);return}
    if(s.step===6){download(s.mode==='practice');return}
@@ -227,5 +229,5 @@ plt.show()</pre><p>Якщо risk не визначено, запустіть п�
    if(b.id==='check')checkNumber();
  });
  render();
- if(s.upgraded){message('Чернетку попередньої версії збережено. Пройдіть нову вправу та оновіть запит.');delete s.upgraded;save()}
+ if(s.upgraded){message('Чернетку попередньої версії збережено. Пройдіть діагностику на етапі 2 і звірте попередні відповіді.');delete s.upgraded;save()}
 })();

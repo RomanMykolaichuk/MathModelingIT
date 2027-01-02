@@ -39,7 +39,7 @@ for(let n=2;n<=11;n++){
   assert.equal(course.lessons.reduce((sum,l)=>sum+l.minutes,0),90);
   assert.equal(ctx.MathModelingCatalog[n-1].workshop,'labs/index.html?lesson='+n);
   if(mode==='manual')el('#persist').checked=true;
-  next(0);set('guess',response);next(1);
+  next(0);set('guess',response);next(1);next(1);set('route-number',String(ctx.MMIPath.bank[n][1]));click('#route-submit');
   if(mode==='manual')assert.equal(load(n,local).el('[aria-current="step"]').dataset.step,'1');
   next(1);set('reason_'+activity.type,response);
   switch(activity.type){
@@ -80,6 +80,7 @@ for(let n=2;n<=11;n++){
   set('probe',response+' Зміна');next(3);act('build');set('decision',response);next(4);
   next(4);set('log',response);next(5);
   set('numeric','99999');next(5);assert.equal(el('#feedback').className,'bad');
+  set('route-number',String(ctx.MMIPath.bank[n][4]));click('#route-submit');
   set('numeric',String(test[1]));set('audit',response);
   if(mode!=='practice'){
    set('pr','https://github.com/DrRomanMykolaichuk/MyResearchLab/pull/1');next(5);

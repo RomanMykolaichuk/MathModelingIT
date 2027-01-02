@@ -1,6 +1,8 @@
 # MathModelingIT
 
-**[11 практикумів MathModelingIT 2.0](docs/Workshops-UK.md)** · [Файли L02–L11](practice/) · **[Заняття 1 · GitHub та ШІ](docs/Lesson01-UK.md)** · [Шаблон MyResearchLab](templates/MyResearchLab/) · [Редтім першого заняття](docs/Lesson01-Red-Team-UK.md)
+**[MathModelingIT 2.1 · адаптивні заняття, перевірка й панель викладача](docs/MathModelingIT-2.1.md)** · [Шаблон 2.1 ZIP](web/lesson-01/MyResearchLab.zip)
+
+**[11 практикумів MathModelingIT](docs/Workshops-UK.md)** · [Файли L02–L11](practice/) · **[Заняття 1 · GitHub та ШІ](docs/Lesson01-UK.md)** · [Шаблон MyResearchLab](templates/MyResearchLab/) · [Редтім першого заняття](docs/Lesson01-Red-Team-UK.md)
 
 Навчальний репозиторій дисципліни з математичного моделювання для **ад’юнктів**.
 
@@ -10,7 +12,7 @@
 - **capstone:** сформований і локально перевірений;
 - **course-level QA:** автоматизований через GitHub Actions;
 - **presentation phase:** manifest фіксує згенерований початковий пакет; PPTX/ZIP не зберігаються у поточному дереві репозиторію;
-- **interactive lab pilot:** розробляється окремий статичний інтерфейс у `web/` для GitHub Pages.
+- **MathModelingIT 2.1:** 11 адаптивних практикумів, перевірка MyResearchLab і панель викладача у `web/` для GitHub Pages.
 
 ## Концепція
 

@@ -49,7 +49,7 @@ for(const offline of file?[null,file]:[null]){
   assert(ui.el('[data-step="6"]').disabled);
   ui.next(0);
   ui.el('#persist').checked=true;
-  ui.set('guess','-40');ui.next(1);
+  ui.set('guess','-40');ui.next(1);ui.set('route-number','0');ui.click('#route-submit');
   ui.click('[data-rate="0"]');assert.match(ui.el('#readout').textContent,/120 л/);
   ui.click('[data-rate="5"]');assert.match(ui.el('#readout').textContent,/24 год/);
   ui.click('[data-lab="extra"]');ui.click('[data-lab="extra"]');
@@ -74,7 +74,7 @@ for(const offline of file?[null,file]:[null]){
   patch(click,set,next);
   set('test','48');set('pr',repo+'/pull/1');set('log','STOP');next(5);
   set('log','VS Code OK 6/6');set('pr','https://github.com/another/MyResearchLab/pull/1');next(5);
-  set('pr',repo+'/pull/2');set('test','72');next(5);set('test','48');next(6);
+  set('pr',repo+'/pull/2');set('test','72');next(5);set('route-number','6');click('#route-submit');set('test','48');next(6);
   click('#next');assert.equal(blobs.length,0);
   set('limit','За поповнення потрібен додатковий потік.');
   set('transfer','Порівняти розряд акумулятора за сталого навантаження.');
@@ -88,7 +88,7 @@ for(const offline of file?[null,file]:[null]){
 for(const offline of file?[null,file]:[null]){
  const denied=()=>{throw Error('storage denied')};
  const {el,click,set,next,blobs}=await load({getItem:denied,setItem:denied,removeItem:denied},offline);
- set('guess','0');next(1);set('time','24');next(1);click('[data-rate="5"]');click('[data-rate="0"]');next(2);
+ set('guess','0');next(1);set('route-number','0');click('#route-submit');set('time','24');next(1);click('[data-rate="5"]');click('[data-rate="0"]');next(2);
  click('[data-value="practice"]');set('marker','MRL-L1-120');click('[data-option="2"]');next(3);
  set('advice','Перевірю нестачу окремо від залишку.');promptAndClaims(click,next,set);
  set('before','-40');patch(click,set,next);

@@ -2,7 +2,7 @@
 // Same seven chapters for Studio and for the web player.
 globalThis.composeWorkshop = function composeWorkshop(n) {
  const d=globalThis.workshops[n], item=globalThis.MathModelingCatalog[n-1];
- const audience='Ад’юнкти · MathModelingIT 2.0', file='L'+String(n).padStart(2,'0');
+ const audience='Ад’юнкти · MathModelingIT 2.1', file='L'+String(n).padStart(2,'0');
  const text=(title,body)=>({type:'text',title,body});
  const unit=(code,name,title,minutes,goal,...blocks)=>({
    schema:'cc.lesson/1',lang:'uk',mode:'practice',pass:100,code,name,title,minutes,goal,audience,blocks
