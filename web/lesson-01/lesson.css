@@ -135,3 +135,10 @@ nav button:disabled{opacity:1;color:var(--muted)}
  .cc-scroll table{font-size:14px}
 }
 
+#route {border-left:4px solid var(--accent-2);margin:16px 0 24px}
+#route .actions {margin:8px 0}
+#route-number {width:10em;margin:0}
+#route-feedback:not(:empty) {margin-top:10px;color:var(--accent-2)}
+#sharing {font-size:14px;width:100%;padding:12px;margin-top:12px}
+#sharing label {display:block;margin-top:12px}
+#sharing p {margin:8px 0}

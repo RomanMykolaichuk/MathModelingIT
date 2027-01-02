@@ -116,3 +116,5 @@ for(let n=1;n<=11;n++){
 }
 assert.deepEqual(counts,{T6:11,W5:5,T7:4,E5:1,T8:4,K5:11});
 console.log('Research blocks, numeric traces and CSV: PASS');
+
+require('../tools/progress.test.cjs');

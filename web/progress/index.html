@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src https://api.github.com; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Панель викладача · MathModelingIT 2.1</title>
+<link rel="stylesheet" href="../lesson-01/lesson.css">
+<link rel="stylesheet" href="teacher.css">
+</head>
+<body>
+<header><div class="wrap"><div class="brand">MathModelingIT <small>2.1</small></div>
+<a href="../index.html#catalog">← До занять</a></div></header>
+<main class="wrap">
+ <div class="row top"><div><div class="tag">Викладач · L01–L11</div><h1>Прогрес групи</h1></div>
+ <div class="actions"><button id="demo">Демо на синтетичних даних</button><button id="clear">Очистити</button></div></div>
+ <section class="box" id="registration">
+  <div class="row filters"><h2>Особисті репозиторії</h2><span class="pill" id="repo-count"></span></div>
+  <label for="links">Вставте посилання з WhatsApp, по одному на рядок</label>
+  <textarea id="links" rows="2" maxlength="24000" autocomplete="off" spellcheck="false"
+    placeholder="https://github.com/student-a/lab&#10;A07 https://github.com/student-b/research"></textarea>
+  <div class="actions"><button class="primary" id="register">Додати до групи</button>
+   <span class="muted">Код необов’язковий. Можна вставити адресу репозиторію або PR.</span></div>
+  <p id="registered" role="status"></p>
+  <div id="roster"></div>
+  <details><summary>Як перевірити роботу за посиланням?</summary>
+    <p>Вставлення працює локально. З повідомлення зберігаються лише адреса GitHub і код. «Перевірити публічний» звертається до GitHub без входу, читає протоколи 2.1 з основної гілки й показує кнопки для відкритих PR. Python не запускається. Для незлитої роботи натисніть «Звірити PR».</p>
+    <p>Для приватного репозиторію відкрийте PR або Actions під своїм обліковим записом з доступом. Завантажте Markdown із reports або розпакуйте артефакт mmi-check. Виберіть «Файли» в рядку учасника. Токен у панелі не потрібен.</p>
+    <p>Журнал JSON містить адреси репозиторіїв. Зберігайте його приватно. До CSV вони не додаються.</p>
+  </details>
+ </section>
+ <section class="box" id="imports">
+  <h2>Імпорт і журнал</h2>
+  <div class="actions"><label class="btn primary" for="files">Імпортувати файли</label>
+  <input id="files" type="file" multiple accept=".json,.md">
+  <label for="fallback">Код для файлів без коду</label>
+  <input id="fallback" maxlength="20" placeholder="A07" autocomplete="off">
+  <button id="backup">Журнал JSON ↓</button><button id="csv">Таблиця CSV ↓</button></div>
+  <p class="muted">Дані лише в цій вкладці. Перед виходом збережіть журнал у захищеному місці. Імпорт не надає доступу до GitHub.</p>
+  <details><summary>Які файли потрібні?</summary>
+  <ol><li>Погодьте унікальний код для кожного учасника. На занятті учасник може передати проміжний JSON з розділу «Прогрес для викладача».</li>
+  <li>Для технічної перевірки завантажте з Actions артефакт mmi-check потрібного PR, розпакуйте та виберіть mmi-check.json. Звірте SHA з GitHub. Файл сам по собі не підтверджує походження.</li>
+  <li>Також можна відкрити фінальний Markdown із reports. Панель перевірить протокол без запуску Python. Якщо коду немає, задайте його перед імпортом для одного учасника.</li>
+  <li>Натисніть клітинку, звірте докази та проведіть захист. Журнал JSON зберігає оцінки й технічні статуси без текстів відповідей. Для продовження імпортуйте його тут.</li></ol></details>
+  <p id="notice" role="status" aria-live="polite"></p>
+ </section>
+ <div id="metrics"></div>
+ <section class="box">
+  <div class="row filters"><h2>Карта занять</h2>
+    <div class="actions"><label for="search">Код або репозиторій</label><input id="search" type="search" placeholder="Усі" maxlength="20">
+    <label for="filter">Показати</label><select id="filter"><option value="">Усі записи</option>
+    <option value="retry">Потрібна допомога</option><option value="ready">До захисту</option>
+    <option value="pass">Зараховано</option><option value="progress">У роботі</option></select></div>
+  </div>
+  <div class="scroll"><table id="matrix" aria-label="Прогрес за заняттями"></table></div>
+  <p class="muted">Цифра з 7 — поточний етап · М — перевірено Markdown · П — протокол і Python пройшли перевірку · ! — потрібна увага · ✓ — захист зараховано · — немає даних</p>
+ </section>
+ <section class="box" id="detail" tabindex="-1"></section>
+</main>
+<script src="../course-catalog.js"></script><script src="../lab-engine.js"></script>
+<script src="../labs/content.js"></script><script src="../labs/results.js"></script><script src="../labs/experiments.js"></script>
+<script src="route.js"></script><script src="review.js"></script><script src="roster.js"></script><script src="teacher.js"></script>
+</body></html>

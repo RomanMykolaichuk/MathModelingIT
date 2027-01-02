@@ -141,6 +141,56 @@ globalThis.researchUI=function researchUI(n,course,getState,save,notify){
    items.push(['Синтетичні проби CSV',csv().map(r=>r.join(',')).join('\n')]);
    return items;
  }
+ const path=globalThis.MMIPath;
+ function adaptive(){
+   const s=getState(), stage=path.status(n,s.route);
+   $('learner').value=path.code(s.learner);
+   $('share-note').textContent='';
+   if(s.step===1 || (s.step===5 && s.route?.help))return path.panel(n,s.route);
+   if(s.step>1)return '<p class="micro">Маршрут · '+path.labels[stage]+'</p>';
+   return '';
+ }
+ function pending(){
+   if(getState().step<1)return false;
+   const stage=path.status(n,getState().route);
+   if(stage==='start'||stage==='retry'){
+     $('route-number')?.focus();
+     return true;
+   }
+   return false;
+ }
+ function support(){
+   const s=getState();
+   if(s.step!==5 || !['direct','advanced'].includes(path.status(n,s.route)))return;
+   s.route.help=true;
+   const panel=$('lesson').querySelector('.micro');
+   if(panel)panel.outerHTML=path.panel(n,s.route);
+   else $('lesson').insertAdjacentHTML('afterbegin',path.panel(n,s.route));
+   $('route-number').focus();
+   changed();
+ }
+ $('learner').oninput=()=>{
+   getState().learner=path.code($('learner').value.trim().toUpperCase());
+   $('share-note').textContent=getState().learner?'':'Почніть з літери A–Z, далі літери, цифри, _ або -. Від 2 до 20 символів.';
+   save();
+ };
+ $('share').onclick=()=>{
+   const summary=path.snapshot(n,getState());
+   if(!summary.learner){$('share-note').textContent='Вкажіть код, наприклад A07.';return}
+   download(summary.learner+'-'+id+'.json',JSON.stringify(summary,null,2),'application/json');
+   $('share-note').textContent='Файл підготовлено. Відповіді й адресу PR не додано.';
+ };
+ function answerRoute(){
+   const s=getState();
+   const result=path.submit(n,s.route??={},$('route-number').value);
+   $('route').outerHTML=path.panel(n,s.route);
+   $('route-feedback').textContent=result;
+   $('route-feedback').focus();
+   notify();save();
+ }
+ $('layout').addEventListener('keydown',ev=>{
+   if(ev.target.id==='route-number'&&ev.key==='Enter'){ev.preventDefault();answerRoute()}
+ });
  function portfolio(){
    const b=block('portfolioLab'),s=getState();
    const practice=s.mode==='practice'||s.path==='practice';
@@ -149,12 +199,13 @@ globalThis.researchUI=function researchUI(n,course,getState,save,notify){
    <p>${e(b.body)}</p><details><summary>Що увійде до протоколу</summary>
    <ul>${rows(b).map(([k,h])=>`<li><strong>${e(k)}</strong> · ${e(h)}</li>`).join('')}</ul>
    ${evidence().map(([title,answer])=>`<h4>${e(title)}</h4><pre>${e(answer)}</pre>`).join('')}</details>
-   <p>Звірте дані та збережіть <code>MyResearchLab-${id}${practice?'-draft':''}.md</code> у власній папці <code>reports/</code>. Не додавайте персональних або службових даних. Завантаження не створює коміт.</p></section>`;
+   <p>Звірте дані та збережіть <code>MyResearchLab-${id}${practice?'-draft':''}.md</code> у власній папці <code>reports/</code>. Не додавайте персональних або службових даних. Додайте файл до гілки вашого PR. У Checks відкрийте MyResearchLab 2.1. Перед експортом за бажанням вкажіть код у «Прогрес для викладача». Завантаження не створює коміт.</p></section>`;
  }
  function report(draft,items){
    const s=getState(),practice=s.mode==='practice'||s.path==='practice';
    const code=v=>String(v??'').replace(/\r\n?|[\u2028\u2029]/g,'\n').split('\n').map(l=>'    '+l).join('\n');
    const mode=practice?'Репетиція · Чернетка':draft?'Чернетка':'До захисту · самоопис зовнішньої роботи';
+   items.push(['Маршрут 2.1',JSON.stringify({code:path.code(s.learner),...s.route})]);
    const text=['# MyResearchLab · '+id+' · '+course.title,mode,'Синтетичні дані. Виконання перевіряє викладач.',
      ...[...items,...evidence()].map(([k,v])=>'## '+k+'\n\n'+code(v||'…'))].join('\n\n')+'\n';
    download('MyResearchLab-'+id+(draft||practice?'-draft':'')+'.md',text,'text/markdown');
@@ -173,6 +224,7 @@ globalThis.researchUI=function researchUI(n,course,getState,save,notify){
    }
  });
  $('layout').addEventListener('click',async ev=>{
+   if(ev.target.id==='route-submit'){answerRoute();return}
    const el=ev.target.closest('button[data-lab]');if(!el||el.disabled)return;
    const {lab:act,id:v}=el.dataset,s=getState();
    notify();
@@ -208,5 +260,5 @@ globalThis.researchUI=function researchUI(n,course,getState,save,notify){
    const focus=document.querySelector(`[data-lab="${act}"][data-id="${v}"]:not(:disabled)`)||document.querySelector('#challenge button:not(:disabled)')||$('challengeTitle');
    focus.focus({preventScroll:true});
  });
- return {challenge,problem,prompt,promptIssue,water,addTrial,planned,updateSeries,csvButton,portfolio,report};
+ return {adaptive,pending,support,challenge,problem,prompt,promptIssue,water,addTrial,planned,updateSeries,csvButton,portfolio,report};
 };

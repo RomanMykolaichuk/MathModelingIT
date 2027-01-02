@@ -109,7 +109,10 @@ function github(){
   <div class="actions">${archiveLink} ${external('https://github.com/new','Новий репозиторій')}</div>
   <div class="note"><strong>Ще немає доступу до GitHub?</strong><p>Для репетиції завантажте ZIP. Працюйте з локальним файлом, передавайте його текст у чат. Збережеться лише чернетка без оцінки. Після отримання доступу поверніться на цей крок.</p>
   <div class="actions">${choice('path','real','Власний GitHub')}${choice('path','practice','Репетиція без GitHub')}</div></div>
+  <p>Уже маєте особистий навчальний репозиторій? Збережіть його назву. Додайте відсутні файли шаблону через окремий PR. Не перезаписуйте наявні роботи.</p>
+  <p>Надішліть викладачеві у WhatsApp одне посилання на репозиторій. Для приватної копії надайте йому доступ через GitHub. Не передавайте паролі чи токени.</p>
   <h3>Які файли перетягнути?</h3><p>У Windows натисніть правою кнопкою на ZIP → «Видобути все». Відкрийте папку, де разом видно README.md, models, tests. Виділіть її вміст (Ctrl+A) і перетягніть у GitHub.</p>
+  <p>Звірте наявність <code>checks/</code> і <code>.github/workflows/submission.yml</code>. Якщо приховану папку пропущено, скористайтеся інструкцією в README. Без Actions доступна перевірка Markdown у панелі викладача.</p>
   <p>${esc(b.body)}</p>
   ${details('У мене вже є README або папка всередині папки','<p>За наявності README відкрийте Add file → Upload files. Якщо помилково вклали весь проєкт у підпапку або назва зайнята, створіть порожню приватну копію MyResearchLab-01 й перенесіть лише вміст. Старі файли видаляти не потрібно.</p>')}
   ${state.path==='practice'?'<p>У репетиції відкрийте README.md локально у текстовому редакторі. Знайдіть перший абзац. На GitHub нічого завантажувати не потрібно.</p>':answer('repo','Адреса з вкладки Code вашої копії','text','https://github.com/ваш-логін/MyResearchLab')}
@@ -117,8 +120,8 @@ function github(){
   <p class="muted">Перевіряємо формат і маркер локально. Сайт не підключається до вашого GitHub.</p>${quiz(2)}`;
 }
 function repo(){
-  const pair=(state.repo||'').trim().replace(/^https:\/\/github\.com\//i,'').replace(/\/$/,'').replace(/\.git$/i,'');
-  return /^(?!-)[a-z\d-]{1,39}\/MyResearchLab(?:-[a-z\d_-]+)?$/i.test(pair) && !/^(DrRomanMykolaichuk|RomanMykolaichuk)\/MyResearchLab$/i.test(pair) ? pair : '';
+  const link=MMIPath.github('https://github.com/'+(state.repo||'').trim().replace(/^https:\/\/github\.com\//i,''));
+  return link && !link.pr ? link.repo : '';
 }
 function choice(key,id,name){
   return `<button data-choice="${key}" data-value="${id}" aria-pressed="${state[key]===id}">${name}</button>`;
@@ -196,7 +199,7 @@ function render(){
   $('progress').textContent=`Етап ${i+1} із 7`;
   $('fill').style.width=(i+1)*100/7+'%';
   $('lesson').innerHTML=`<div class="row"><span class="tag">${labels[i]} · 0${i+1}</span><span class="pill">${page.minutes} хв</span></div>
-    <h1 tabindex="-1" id="title">${esc(page.title)}</h1>${pages[i]()}`;
+    <h1 tabindex="-1" id="title">${esc(page.title)}</h1>${lab.adaptive()}${pages[i]()}`;
   if(state.path==='practice'&&i>=2){
     $('lesson').insertAdjacentHTML('afterbegin','<p class="bad">Репетиція без GitHub · лише чернетка. Інструкції щодо GitHub можна прочитати та виконати пізніше.</p>');
   }
@@ -222,7 +225,7 @@ function check(){
       if(!number('time',24))return 'Шукаємо час у годинах. Поділіть початковий запас на витрату 5 л/год. Перевірте точку перетину з віссю часу.';
       break;
     case 2:
-      if(state.path!=='practice'&&!repo())return 'Скопіюйте адресу своєї копії з вкладки Code. Використайте назву MyResearchLab або MyResearchLab-01. Не вставляйте адресу викладача, файла чи токен.';
+      if(state.path!=='practice'&&!repo())return 'Скопіюйте адресу своєї копії з вкладки Code. Назва власної лабораторії може бути довільною. Не вставляйте адресу викладача, файла чи токен.';
       if(state.marker?.trim()!=='MRL-L1-120')return 'Відкрийте README.md саме зі стартової копії. Скопіюйте код після слів «Маркер версії», без крапки.';
       if(!correct(2))return 'Перевірте, чи видно розпаковані папки, і дайте відповідь на запитання.';
       break;
@@ -265,7 +268,7 @@ function boot(data){
     const saved=JSON.parse(localStorage.getItem(storeKey));
     if(saved&&Number.isInteger(saved.step)&&Number.isInteger(saved.reached)&&saved.step>=0&&saved.step<=saved.reached&&saved.reached<7&&[0,5,8].includes(saved.rate)){
       state=saved;$('persist').checked=true;
-      if(!state.research){
+      if(!state.research || (state.reached>1 && !state.route)){
         state.research=1;state.step=state.reached=Math.min(state.step,1);state.upgraded=true;
       }
     }
@@ -283,7 +286,9 @@ function boot(data){
   }};
   $('prev').onclick=()=>{if(state.step)go(state.step-1)};
   $('next').onclick=()=>{
+    if(lab.pending()){msg('Завершіть адаптивну пробу на початку етапу.');return}
     const issue=check();
+    if(state.step===5 && state.test?.trim() && Number(state.test)!==48)lab.support();
     if(issue){msg(issue);return}
     if(state.step===6){report(state.path==='practice');return}
     state.reached=Math.max(state.reached,state.step+1);
@@ -331,7 +336,7 @@ function boot(data){
     if(d.draft)report(true);
   });
   render();
-  if(state.upgraded){msg('Ваші записи збережено. Пройдіть нові вправи, починаючи із серії проб.');delete state.upgraded;memory()}
+  if(state.upgraded){msg('Ваші записи збережено. Пройдіть діагностику на етапі 2 і звірте попередні відповіді.');delete state.upgraded;memory()}
 }
 (window.lessonData?Promise.resolve(window.lessonData):fetch('course.json').then(r=>r.json())).then(boot).catch(()=>{
   $('lesson').textContent='Не вдалося завантажити заняття. Відкрийте версію із сайту або автономний файл MathModelingIT-L1.html. Для локального сайту використайте HTTP-сервер.';

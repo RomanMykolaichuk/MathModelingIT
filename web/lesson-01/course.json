@@ -3,7 +3,7 @@
   "lang": "uk",
   "audience": "Ад’юнкти, які вперше працюють із GitHub",
   "goal": "Створити власну копію MyResearchLab, перевірити пораду ШІ запуском Python, подати зміну через pull request і пояснити межі моделі.",
-  "title": "Перша модель у GitHub · MathModelingIT 2.0",
+  "title": "Перша модель у GitHub · MathModelingIT 2.1",
   "assessment": "external",
   "lessons": [
     {
@@ -80,7 +80,7 @@
         {
           "type": "text",
           "title": "Місце для роботи",
-          "body": "Репозиторій — папка з історією версій. Увійдіть у GitHub. Скористайтеся архівом MyResearchLab.zip з уроку або від викладача. Розпакуйте його. На github.com/new виберіть свій обліковий запис, назву MyResearchLab і видимість Private. Вимкніть додавання README, ліцензії та .gitignore. Натисніть Create repository."
+          "body": "Репозиторій — папка з історією версій. Увійдіть у GitHub. Скористайтеся архівом MyResearchLab.zip з уроку або від викладача. Розпакуйте його. На github.com/new виберіть свій обліковий запис, назву, наприклад MyResearchLab, і видимість Private. Вимкніть додавання README, ліцензії та .gitignore. Натисніть Create repository."
         },
         {
           "type": "text",

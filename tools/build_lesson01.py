@@ -11,7 +11,8 @@ WEB = ROOT / 'web' / 'lesson-01'
 FILES = ('README.md AGENTS.md CLAUDE.md models/resource.py tests/checks.py '
          'experiments/compare.py data/cases.csv prompts/ChatGPT.md prompts/Claude.md '
          'research/question.md results/README.md reports/lesson-01.md web/README.md '
-         'notebooks/README.md').split()
+         'notebooks/README.md checks/rules.cjs checks/check.cjs checks/models.py '
+         '.github/workflows/submission.yml').split()
 
 
 def build(offline=None):
@@ -29,6 +30,8 @@ def build(offline=None):
         source = (WEB / 'index.html').read_text(encoding='utf-8')
         source = source.replace('<link rel="stylesheet" href="lesson.css">',
                                 '<style>' + (WEB / 'lesson.css').read_text(encoding='utf-8') + '</style>')
+        source = source.replace('<script src="../progress/route.js"></script>',
+                                '<script>' + (WEB.parent / 'progress/route.js').read_text(encoding='utf-8') + '</script>')
         source = source.replace('<script src="../lab-engine.js"></script>',
                                 '<script>' + (WEB.parent / 'lab-engine.js').read_text(encoding='utf-8') + '</script>')
         source = source.replace('<script src="../labs/research-ui.js"></script>',
