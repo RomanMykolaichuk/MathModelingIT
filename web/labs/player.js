@@ -166,8 +166,7 @@ plt.show()</pre><p>Якщо risk не визначено, запустіть п�
     case 4:if(!enough('log'))return 'Потрібен запис фактичного запуску або пояснення труднощів для чернетки.';break;
     case 5:
      if(!checkNumber())return 'Звірте контрольне число за підказкою.';
-     if(s.mode!=='practice'&&(!/^https:\/\/github\.com\/[a-z\d-]+\/MyResearchLab(?:-[\w-]+)?\/pull\/[1-9]\d*\/?$/i.test(s.pr?.trim()||'')||
-       /^https:\/\/github\.com\/(DrRomanMykolaichuk|RomanMykolaichuk)\/MyResearchLab\//i.test(s.pr.trim())))return 'Вкажіть власний PR у MyResearchLab або MyResearchLab-01. За відсутності PR є режим репетиції.';
+     if(s.mode!=='practice'&&!MMIPath.github(s.pr)?.pr)return 'Вкажіть посилання на PR у власному навчальному репозиторії. За відсутності PR є режим репетиції.';
      if(!enough('audit'))return 'Додайте результат незалежної перевірки.';break;
     case 6:if(!enough('defense',20))return 'Запишіть свій висновок і межі його застосовності.';
      if(!enough('transfer'))return 'Опишіть перенесення до власного дослідження.';

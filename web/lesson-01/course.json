@@ -80,7 +80,7 @@
         {
           "type": "text",
           "title": "Місце для роботи",
-          "body": "Репозиторій — папка з історією версій. Увійдіть у GitHub. Скористайтеся архівом MyResearchLab.zip з уроку або від викладача. Розпакуйте його. На github.com/new виберіть свій обліковий запис, назву MyResearchLab і видимість Private. Вимкніть додавання README, ліцензії та .gitignore. Натисніть Create repository."
+          "body": "Репозиторій — папка з історією версій. Увійдіть у GitHub. Скористайтеся архівом MyResearchLab.zip з уроку або від викладача. Розпакуйте його. На github.com/new виберіть свій обліковий запис, назву, наприклад MyResearchLab, і видимість Private. Вимкніть додавання README, ліцензії та .gitignore. Натисніть Create repository."
         },
         {
           "type": "text",

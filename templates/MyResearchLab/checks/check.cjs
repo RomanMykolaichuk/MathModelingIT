@@ -42,6 +42,7 @@ function evaluate(root,id,{pr,sha,models=false}={}){
       result=check(fs.readFileSync(file,'utf8'),table,n,pr);
     }catch{result.errors=['format']}
   }
+  delete result.repository; // Keep the portable result pseudonymous.
   result.kind='check';
   result.sha=sha||'';
   result.model='skipped';

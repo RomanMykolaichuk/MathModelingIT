@@ -2,7 +2,9 @@
 (() => {
   const $=id=>document.getElementById(id);
   const {label,check,messages}=MMIReview, table=MMIReview.cases();
-  const book=new Map();
+  const book=new Map(),notes=new Map();
+  let roster=new Map(),busy=false;
+  const openPRs=new Map();
   const key=r=>r.learner+'/'+r.lesson;
   let selected='',demo=false,dirty=false;
   const rubric=[
@@ -39,17 +41,125 @@
         kind==='progress'||practice||errors.length)))throw Error('Невірний формат або несумісна версія.');
     return {schema,kind,learner,lesson,step,route,attempts,practice,errors,model,sha,scores:scores??null};
   }
+  function renderRoster(){
+    $('registration').hidden=demo;
+    $('repo-count').textContent='Репозиторіїв · '+roster.size;
+    const offset=$('roster').scrollTop;
+    $('roster').replaceChildren();
+    for(const r of roster.values()){
+      const section=document.createElement('article');
+      section.id='entry-'+r.code;
+      section.tabIndex=-1;
+      const row=document.createElement('div');
+      row.className='actions';
+      const code=document.createElement('strong');
+      code.textContent=r.code;
+      row.append(code);
+      function link(name,suffix){
+        const a=document.createElement('a');
+        a.textContent=name;
+        a.href=MMIRoster.home(r)+suffix;
+        a.target='_blank';a.rel='noopener noreferrer';
+        row.append(a);
+        return a;
+      }
+      function button(name,action){
+        const b=document.createElement('button');
+        b.textContent=name;b.onclick=action;
+        row.append(b);
+      }
+      link(r.repo,'').className='address';
+      link('PR','/pulls');
+      link('Actions','/actions');
+      if(r.pr)link('PR №'+r.pr,'/pull/'+r.pr);
+      button('Файли',()=>{
+        $('fallback').value=r.code;
+        $('files').click();
+      });
+      button('Перевірити публічний',()=>scan(r,''));
+      const numbers=new Set([r.pr,...openPRs.get(r.code)||[]]);
+      for(const number of numbers)if(number)button('Звірити PR №'+number,()=>scan(r,number));
+      button('Від’єднати',()=>{
+        if(!confirm('Вилучити посилання '+r.code+'? Роботи й оцінки залишаться в журналі.'))return;
+        roster.delete(r.code);notes.delete(r.code);openPRs.delete(r.code);dirty=true;render();
+      });
+      const note=document.createElement('p');
+      note.className='muted';note.setAttribute('role','status');
+      note.textContent=notes.get(r.code)||'';
+      section.append(row,note);
+      $('roster').append(section);
+    }
+    $('roster').scrollTop=offset;
+  }
+  function lock(value){
+    busy=value;
+    $('files').disabled=demo||busy;
+    $('demo').disabled=$('clear').disabled=$('register').disabled=busy;
+    for(const b of document.querySelectorAll('#roster button'))b.disabled=busy;
+  }
+  $('register').onclick=()=>{
+    if(demo)return;
+    const lines=$('links').value.split(/\r?\n/);
+    const occupied=new Set([...book.values()].map(x=>x.learner));
+    const counts={added:0,updated:0,duplicate:0},skipped=[];
+    for(const [i,line] of lines.entries()){
+      if(!line.trim())continue;
+      const entry=MMIRoster.parse(line);
+      if(!entry){skipped.push(i+1);continue}
+      if(entry.code && occupied.has(entry.code) && !roster.has(entry.code) &&
+        !confirm('Прив’язати '+entry.repo+' до наявних робіт '+entry.code+'?')){
+        skipped.push(i+1);continue;
+      }
+      const status=MMIRoster.register(roster,entry,occupied);
+      if(status==='conflict')skipped.push(i+1);
+      else counts[status]++;
+    }
+    $('links').value='';
+    if(counts.added||counts.updated)dirty=true;
+    $('registered').textContent='Додано '+counts.added+' · Оновлено PR '+counts.updated+' · Повтори '+counts.duplicate+
+      (skipped.length?' · Перевірте адресу або код у рядках '+skipped.join(', '):'');
+    render();
+  };
+  function insert(row){
+    const k=key(row),old=book.get(k);
+    if(old){
+      if(JSON.stringify(row)===JSON.stringify(old)||(row.kind==='progress'&&old.kind!=='progress'))return false;
+      if(!confirm(k+' уже є. Замінити запис разом із попередньою оцінкою?'))return false;
+    }
+    book.set(k,row);selected=k;return true;
+  }
+  async function scan(r,pr){
+    if(demo)return;
+    lock(true);
+    $('entry-'+r.code).querySelector('p').textContent='Читаю протоколи GitHub…';
+    try{
+      if(!pr)openPRs.set(r.code,await MMIRoster.pulls(r.repo));
+      const {rows,warnings}=await MMIRoster.inspect({...r,pr},table);
+      const valid=rows.map(x=>validate(x,r.code,false));
+      const added=valid.filter(insert).length;
+      if(added)dirty=true;
+      const summary=valid.length?'Протоколів '+valid.length+' · Оновлено '+added+' · З помилками '+
+        valid.filter(x=>x.errors.length).length+' · Python не запускався.':
+        'Фінальних протоколів не знайдено. Для незлитих робіт виберіть «Звірити PR» або додайте посилання на PR.';
+      notes.set(r.code,[summary,...warnings].join(' '));
+    }catch(e){
+      notes.set(r.code,e instanceof TypeError?'Запит недоступний. Скористайтеся імпортом файлів.':e.message);
+    }finally{lock(false);render()}
+  }
   function render(){
-    const rows=[...book.values()], people=[...new Set(rows.map(r=>r.learner))].sort();
+    renderRoster();
+    const rows=[...book.values()], people=[...new Set([...roster.keys(),...rows.map(r=>r.learner)])].sort();
     const count=t=>rows.filter(r=>status(r)===t).length;
     $('metrics').innerHTML=[['Учасники',people.length],['До захисту',count('ready')],['Потрібна допомога',count('retry')],['Зараховано',count('pass')]]
       .map(([k,v])=>'<article>'+k+'<b>'+v+'</b></article>').join('');
     const lessonIds=Array.from({length:11},(_,i)=>i+1);
-    const visible=people.filter(id=>id.includes($('search').value.trim().toUpperCase())&&
+    const term=$('search').value.trim().toUpperCase();
+    const visible=people.filter(id=>(id.includes(term)||roster.get(id)?.repo.toUpperCase().includes(term))&&
       (!$('filter').value||rows.some(r=>r.learner===id && status(r)===$('filter').value)));
     const cells=visible.map(id=>{
       const records=lessonIds.map(n=>book.get(id+'/'+n));
-      return '<tr><th scope="row">'+id+'</th>'+records.map(r=>{
+      const title=roster.has(id)?'<button data-person="'+id+'">'+id+'</button>':id;
+      return '<tr><th scope="row">'+title+'</th>'+records.map(r=>{
         if(!r)return '<td>—</td>';
         const st=status(r);
         const symbol=r.scores?(passed(r.scores)?'✓ ':'! ')+total(r.scores):
@@ -61,8 +171,9 @@
     $('matrix').innerHTML='<thead><tr><th>Код</th>'+lessonIds.map(n=>'<th>'+label(n)+'</th>').join('')+
       '<th>Заліки</th></tr></thead><tbody>'+(cells||'<tr><td colspan="13">'+
        (rows.length?'Немає збігів':'Імпортуйте роботу або відкрийте демо')+'</td></tr>')+'</tbody>';
-    $('backup').disabled=$('csv').disabled=!rows.length||demo;
-    $('files').disabled=demo;
+    $('backup').disabled=!people.length||demo;
+    $('csv').disabled=!rows.length||demo;
+    lock(busy);
     $('demo').textContent=demo?'Завершити демо':'Демо на синтетичних даних';
     if(!visible.includes(book.get(selected)?.learner))selected='';
     detail();
@@ -99,20 +210,24 @@
     };
   }
   $('matrix').onclick=ev=>{
+    const person=ev.target.closest('button')?.dataset.person;
+    if(roster.has(person)){$('entry-'+person).focus();return}
     const id=ev.target.closest('button')?.dataset.key;
     if(book.has(id)){selected=id;render();$('detail').focus()}
   };
   $('search').oninput=$('filter').onchange=render;
   function reset(){
-    if(book.size&&!demo&&!confirm('Очистити журнал вкладки разом з оцінками?'))return false;
-    book.clear();demo=dirty=false;selected='';
+    if((book.size||roster.size)&&!demo&&!confirm('Очистити журнал вкладки разом з оцінками?'))return false;
+    book.clear();roster.clear();notes.clear();openPRs.clear();
+    $('registered').textContent=$('links').value='';
+    demo=dirty=false;selected='';
     $('filter').value=$('search').value=$('fallback').value=$('notice').textContent='';
     render();return true;
   }
   $('clear').onclick=reset;
   $('demo').onclick=()=>{
     if(demo){reset();return}
-    if(book.size){$('notice').textContent='Перед демо збережіть журнал і очистіть вкладку.';return}
+    if(book.size||roster.size){$('notice').textContent='Перед демо збережіть журнал і очистіть вкладку.';return}
     demo=true;
     for(let i=0;i<4;i++)for(let n=1;n<=5-i;n++){
       const complete=n<5-i;
@@ -124,12 +239,13 @@
     }
     selected='DEMO01/3';$('notice').textContent='Синтетичне демо. Експорт і додавання реальних даних вимкнено.';render();
   };
+  $('files').oncancel=()=>{$('fallback').value=''};
   $('files').onchange=async()=>{
     const files=[...$('files').files];$('files').value='';
-    if(!files.length||demo)return;
+    if(!files.length||demo||busy)return;
     const fallback=$('fallback').value.trim().toUpperCase();
     const errors=[];let added=0,skipped=0;
-    $('files').disabled=$('demo').disabled=$('clear').disabled=true;
+    lock(true);
     for(const file of files){
       try{
         if(file.size>2000000)throw Error('Ліміт одного файла — 2 МБ.');
@@ -139,23 +255,36 @@
         if(fromBook&&!confirm('Цей файл містить журнал з оцінками. Відновлюйте тільки власну копію. Продовжити?')){
           skipped++;continue;
         }
+        const next=fromBook?MMIRoster.restore(value.roster||[],roster):roster;
         const group=fromBook?value.rows:Array.isArray(value)?value:[value];
-        if(!Array.isArray(group)||!group.length||group.length>5000)throw Error('Перевірте розмір групи.');
-        const records=group.map(raw=>validate(raw,fallback,fromBook));
-        for(const row of records){
-          const k=key(row),old=book.get(k);
-          if(old){
-            if(JSON.stringify(row)===JSON.stringify(old) ||
-               (row.kind==='progress'&&old.kind!=='progress')||
-               !confirm(k+' уже є. Замінити запис разом із попередньою оцінкою?')){skipped++;continue}
+        if(!Array.isArray(group)||(!group.length&&!next.size)||group.length>5000)throw Error('Перевірте розмір групи.');
+        const records=group.map(raw=>{
+          if(!fromBook && /\.md$/i.test(file.name)){
+            const match=MMIRoster.lookup(roster,raw.repository);
+            if(fallback && match && match.code!==fallback)throw Error('PR належить іншому учаснику.');
+            if(match)raw.learner=match.code;
+            const bound=roster.get(fallback||raw.learner);
+            if(bound && raw.repository && bound.repo.toLowerCase()!==raw.repository)
+              throw Error('PR не збігається з прив’язаним репозиторієм.');
           }
-          book.set(k,row);selected=k;added++;
+          if(!fromBook && fallback && raw.learner && raw.learner!==fallback){
+            if(!roster.has(fallback)||!MMIPath.code(raw.learner)||roster.has(raw.learner)||
+               !confirm('Код у файлі '+raw.learner+' відрізняється. Ви звірили джерело й хочете записати результат для '+fallback+'?'))
+              throw Error('Код у файлі не збігається з вибраним учасником.');
+            raw.learner=fallback;
+          }
+          return validate(raw,fallback,fromBook);
+        });
+        if(next.size>roster.size)dirty=true;
+        roster=next;
+        for(const row of records){
+          if(insert(row))added++;else skipped++;
         }
       }catch(e){errors.push(file.name+' — '+(e instanceof SyntaxError?'Помилка JSON':e.message))}
     }
     if(added)dirty=true;
     $('notice').textContent='Додано '+added+' · Пропущено '+skipped+' · Помилок '+errors.length+'. '+errors.slice(0,4).join(' ');
-    $('demo').disabled=$('clear').disabled=false;render();
+    $('fallback').value='';lock(false);render();
   };
   function download(filename,data,type){
     const a=document.createElement('a');
@@ -163,7 +292,7 @@
     a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000);
   }
   $('backup').onclick=()=>{
-    download('mmi-book.json',JSON.stringify({schema:'mmi/book/2.1',rows:[...book.values()]}),'application/json');
+    download('mmi-book.json',JSON.stringify({schema:'mmi/book/2.1',roster:[...roster.values()],rows:[...book.values()]}),'application/json');
     dirty=false;
   };
   $('csv').onclick=()=>{
@@ -173,7 +302,7 @@
     download('mmi-group.csv','\uFEFF'+rows.map(row=>row.join(';')).join('\r\n'),'text/csv;charset=utf-8');
   };
   window.addEventListener('beforeunload',event=>{
-    if(dirty&&!demo&&book.size){event.preventDefault();event.returnValue=true}
+    if(dirty&&!demo&&(book.size||roster.size)){event.preventDefault();event.returnValue=true}
   });
   render();
 })();

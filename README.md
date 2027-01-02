@@ -1,6 +1,6 @@
 # MathModelingIT
 
-**[MathModelingIT 2.1 · адаптивні заняття, перевірка й панель викладача](docs/MathModelingIT-2.1.md)** · [Шаблон 2.1 ZIP](web/lesson-01/MyResearchLab.zip)
+**[MathModelingIT 2.1 · адаптивні заняття, перевірка й панель викладача](docs/MathModelingIT-2.1.md)** · [Приймання посилань із WhatsApp](docs/MathModelingIT-2.1.md#одне-посилання-з-whatsapp-на-весь-курс) · [Шаблон 2.1 ZIP](web/lesson-01/MyResearchLab.zip)
 
 **[11 практикумів MathModelingIT](docs/Workshops-UK.md)** · [Файли L02–L11](practice/) · **[Заняття 1 · GitHub та ШІ](docs/Lesson01-UK.md)** · [Шаблон MyResearchLab](templates/MyResearchLab/) · [Редтім першого заняття](docs/Lesson01-Red-Team-UK.md)
 

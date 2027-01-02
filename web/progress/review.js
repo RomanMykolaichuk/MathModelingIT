@@ -68,9 +68,8 @@ globalThis.MMIReview = (() => {
     const draft=practice||intro.split('\n')[2]!=='До захисту · самоопис зовнішньої роботи';
     if(draft)errors.add('draft');
     const url=get('PR').replace(/\/$/,'').toLowerCase();
-    if(!/^https:\/\/github\.com\/[a-z\d-]{1,39}\/myresearchlab(?:-[\w-]+)?\/pull\/[1-9]\d*$/.test(url)
-      || /^https:\/\/github\.com\/(dr)?romanmykolaichuk\/myresearchlab\//.test(url)
-      || (pr && url!==pr.toLowerCase()))errors.add('pr');
+    const source=path.github(url);
+    if(!source?.pr || (pr && url!==pr.toLowerCase()))errors.add('pr');
     const required=lesson===1?
       ['Моє рішення щодо ШІ','Журнал після зміни','Межі','Перенесення']:
       ['Прогноз','Порівняння','Рішення щодо ШІ','Запуск','Перевірка','Висновок','Перенесення'];
@@ -93,7 +92,7 @@ globalThis.MMIReview = (() => {
     const attempts=Number.isSafeInteger(r.attempts)&&r.attempts>0?r.attempts:0;
     if(!['guided','direct','advanced'].includes(route)||attempts<(route==='direct'?1:2))errors.add('route');
     return {schema:'mmi/2.1',kind:'report',learner:path.code(r.code),lesson,step:7,route,attempts,
-      practice,errors:[...errors]};
+      practice,errors:[...errors],repository:source?.pr?source.repo:''};
   }
   return {check,label,cases,messages};
 })();

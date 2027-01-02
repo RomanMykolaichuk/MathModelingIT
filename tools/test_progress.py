@@ -54,7 +54,7 @@ def lesson(page, url, n, dest):
         page.fill("#time", "24")
         page.click("#next")
         page.fill("#marker", "MRL-L1-120")
-        page.fill("#repo", "https://github.com/learner/MyResearchLab")
+        page.fill("#repo", "https://github.com/learner/project_2027")
         page.click('[data-option="2"]')
         page.click("#next")
         page.fill("#advice", ANSWER)
@@ -99,7 +99,7 @@ def lesson(page, url, n, dest):
             assert page.locator("#route .note").count()
             trial(q[4])
         page.fill("#numeric", str(page.evaluate("n=>workshops[n].test[1]", n)))
-    page.fill("#pr", "https://github.com/learner/MyResearchLab/pull/3")
+    page.fill("#pr", "https://github.com/learner/project_2027/pull/3")
     page.click("#next")
     page.fill("#limit" if n == 1 else "#defense", ANSWER+"\n## PR")
     page.fill("#transfer", ANSWER)
@@ -148,7 +148,7 @@ def checks(root, repo, base):
     run("git", "commit", "-qm", "reports")
     sha = run("git", "rev-parse", "HEAD")
     event = root / "event.json"
-    event.write_text(json.dumps({"pull_request": {"html_url": "https://github.com/learner/MyResearchLab/pull/3",
+    event.write_text(json.dumps({"pull_request": {"html_url": "https://github.com/learner/project_2027/pull/3",
                                                 "head": {"sha": sha}, "base": {"sha": base}}}))
     result = subprocess.run(["node", str(repo / "checks/check.cjs"), "--pr", "--models"], cwd=root,
                             env={**os.environ, "GITHUB_EVENT_PATH": str(event)}, capture_output=True, text=True)
@@ -191,16 +191,81 @@ def dashboard(page, url, root, repo):
     page.set_input_files("#files", root / "backup.json")
     page.wait_for_selector("#matrix button.pass")
     page.set_input_files("#files", root / "progress.json")
-    page.wait_for_function("document.getElementById('notice').textContent.includes('Пропущено 1')")
+    page.locator("#notice").filter(has_text="Пропущено 1").wait_for()
     assert page.locator("#matrix button").count() == 11
     page.set_input_files("#files", {"name": "test.json", "mimeType": "application/json",
                         "buffer": b'{"learner":"<img src=x>"}'})
-    page.wait_for_function("document.getElementById('notice').textContent.includes('Помилок 1')")
+    page.locator("#notice").filter(has_text="Помилок 1").wait_for()
     assert page.locator("img").count() == 0
     for width in [390, 1280]:
         page.set_viewport_size({"width": width, "height": 850})
         assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
     print("Dashboard, grading, backup, invalid input, 390/1280 px OK")
+
+
+def roster_test(page, root, repo):
+    """Use synthetic GitHub API responses. No external requests or credentials."""
+    url = "https://github.com/learner/project_2027"
+    first = repo / "reports/MyResearchLab-L01.md"
+    second = repo / "reports/MyResearchLab-L02.md"
+    page.click("#clear")
+    calls = []
+    sha = "a" * 40
+
+    def mock(route):
+        request = route.request
+        endpoint = request.url.split("/repos/")[1]
+        assert request.method == "GET" and "authorization" not in request.headers
+        calls.append(endpoint)
+        headers = {"access-control-allow-origin": "*"}
+        if endpoint.startswith("student-b/"):
+            route.fulfill(status=404, headers=headers, json={})
+            return
+        assert endpoint.startswith("learner/project_2027/")
+        suffix = endpoint.split("project_2027/")[1]
+        if suffix == "pulls?state=open&per_page=20":
+            data = [{"number": 3}]
+        elif suffix == "pulls/3":
+            data = {"base": {"repo": {"full_name": "learner/project_2027"}}, "head": {"sha": sha}}
+        elif suffix == "pulls/3/files?per_page=100":
+            data = [{"filename": "reports/"+second.name, "status": "added"}]
+        elif suffix == "commits/HEAD":
+            data = {"sha": sha}
+        elif suffix == "contents/reports?ref="+sha:
+            data = [{"type": "file", "path": "reports/"+first.name}, {"type": "file", "path": "other.md"}]
+        elif suffix in ("contents/reports/"+f.name+"?ref="+sha for f in [first, second]):
+            src = first if first.name in suffix else second
+            route.fulfill(headers=headers, body=src.read_text(), content_type="text/plain; charset=utf-8")
+            return
+        else:
+            raise AssertionError(suffix)
+        route.fulfill(headers=headers, json=data)
+
+    page.route("https://api.github.com/**", mock)
+    page.fill("#links", f"Повідомлення {url}\n{url}/\nB02 https://github.com/student-b/lab\nhttps://invalid.example/lab/x")
+    page.click("#register")
+    assert not calls and page.locator("#roster article").count() == 2
+    assert page.locator("#links").input_value() == ""
+    assert page.locator("#matrix tbody tr").count() == 2
+    with page.expect_download() as download:
+        page.click("#backup")
+    download.value.save_as(root / "links.json")
+    assert "Повідомлення" not in (root / "links.json").read_text()
+    page.click("#clear")
+    page.set_input_files("#files", root / "links.json")
+    page.wait_for_selector("#entry-G001")
+    page.locator("#entry-G001").get_by_text("Перевірити публічний").click()
+    page.wait_for_selector('[data-key="G001/1"].ready')
+    page.locator("#entry-G001").get_by_text("Звірити PR №3").click()
+    page.wait_for_selector('[data-key="G001/2"].ready')
+    page.locator("#entry-B02").get_by_text("Перевірити публічний").click()
+    page.locator("#entry-B02 p").filter(has_text="доступу").wait_for()
+    page.set_input_files("#files", first)
+    page.locator("#notice").filter(has_text="Додано 1").wait_for()
+    assert page.locator("#matrix tbody tr").count() == 2
+    assert page.locator("button[data-key]").count() == 2
+    assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
+    print("Personal links, restore, public reports and PR, private fallback (mock API) OK")
 
 
 def main():
@@ -220,6 +285,7 @@ def main():
                 lesson(page, url+("/lesson-01/" if n == 1 else f"/labs/?lesson={n}"), n, repo / "reports")
             checks(root, repo, base)
             dashboard(page, url, root, repo)
+            roster_test(page, root, repo)
             assert not errors, errors
         except Exception:
             print(errors, page.locator("body").inner_text()[-650:])

@@ -43,3 +43,18 @@ td .ready {background:#183d65;color:#deedff}
  .top {margin-bottom:14px}
 }
 main.wrap {background:transparent;border:0;box-shadow:none}
+#links {width:100%;min-height:76px;font-size:15px;margin:8px 0 12px}
+#registration .row {align-items:baseline}
+#roster article {padding:14px 0;border-top:1px solid var(--line)}
+#roster .actions {gap:10px 16px}
+#roster strong {color:var(--accent)}
+#roster button {font-size:14px;min-height:36px;padding:7px 10px}
+#roster .address {flex:1;min-width:min(210px,100%)}
+#roster p {margin-top:8px}
+#registered:not(:empty) {margin:10px 0;color:var(--accent-2)}
+#registration details {margin-bottom:0}
+#matrix th button {padding:4px 10px;min-height:36px;color:var(--accent-2)}
+#registration [id^=entry-]:focus {outline:2px solid var(--accent);outline-offset:4px}
+#registration[hidden] {display:none}
+#roster {max-height:52vh;overflow-y:auto;scroll-padding:6px}
+#roster article:focus {outline-offset:-2px}

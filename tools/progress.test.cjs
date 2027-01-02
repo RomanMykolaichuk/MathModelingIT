@@ -54,3 +54,28 @@ for(const [a,b,flag] of [['80\n','81\n','numeric'],['До захисту','Че�
   assert(errors(report.replace(a,b)).includes(flag),flag);
 }
 console.log('2.1: all diagnostic routes, reference data and invalid reports PASS');
+
+require('../web/progress/roster.js');
+const group=new Map(), reserved=new Set(['G001']);
+const parse=MMIRoster.parse;
+const add=line=>MMIRoster.register(group,parse(line),reserved);
+assert.equal(add('Повідомлення від учасника https://github.com/student-a/own.lab.git'),'added');
+assert.equal(group.get('G002').repo,'student-a/own.lab');
+assert.equal(add('https://github.com/STUDENT-A/OWN.LAB/'),'duplicate');
+assert.equal(add('A07 https://github.com/student-b/lab_2027'),'added');
+assert.equal(add('A07 https://github.com/student-c/test'),'conflict');
+assert.equal(add('https://github.com/student-b/lab_2027/pull/3'),'updated');
+assert.equal(group.get('A07').pr,'3');
+assert.deepEqual([...MMIRoster.restore([...group.values()],new Map()).values()].map(x=>x.repo),
+                 ['student-a/own.lab','student-b/lab_2027']);
+for(const url of ['https://github.com/../lab','https://example.org/lab/repo','https://github.com/user/repo?token=x',
+  'https://github.com/user/repo/tree/main','https://github.com/a/r https://github.com/b/r',
+  'https://github.com/RomanMykolaichuk/MathModelingIT','https://github.com/DrRomanMykolaichuk/MyResearchLab',
+  'https://github.com@bad.example/test/lab','https://github.com/x/repo/pull/0']){
+  assert.equal(parse(url),null,url);
+}
+assert.throws(()=>MMIRoster.restore([{code:'G001',repo:'../../lab',pr:''}],new Map()));
+const custom='https://github.com/learner/project_2027/pull/12';
+assert.deepEqual(check(report.replace(pr,custom),table,2,custom).errors,[]);
+assert(check(report.replace(pr,custom),table,2,pr).errors.includes('pr'));
+console.log('2.1: personal GitHub links, duplicates, conflicts, restore and PR scope PASS');

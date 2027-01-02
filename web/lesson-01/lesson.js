@@ -109,6 +109,8 @@ function github(){
   <div class="actions">${archiveLink} ${external('https://github.com/new','Новий репозиторій')}</div>
   <div class="note"><strong>Ще немає доступу до GitHub?</strong><p>Для репетиції завантажте ZIP. Працюйте з локальним файлом, передавайте його текст у чат. Збережеться лише чернетка без оцінки. Після отримання доступу поверніться на цей крок.</p>
   <div class="actions">${choice('path','real','Власний GitHub')}${choice('path','practice','Репетиція без GitHub')}</div></div>
+  <p>Уже маєте особистий навчальний репозиторій? Збережіть його назву. Додайте відсутні файли шаблону через окремий PR. Не перезаписуйте наявні роботи.</p>
+  <p>Надішліть викладачеві у WhatsApp одне посилання на репозиторій. Для приватної копії надайте йому доступ через GitHub. Не передавайте паролі чи токени.</p>
   <h3>Які файли перетягнути?</h3><p>У Windows натисніть правою кнопкою на ZIP → «Видобути все». Відкрийте папку, де разом видно README.md, models, tests. Виділіть її вміст (Ctrl+A) і перетягніть у GitHub.</p>
   <p>Звірте наявність <code>checks/</code> і <code>.github/workflows/submission.yml</code>. Якщо приховану папку пропущено, скористайтеся інструкцією в README. Без Actions доступна перевірка Markdown у панелі викладача.</p>
   <p>${esc(b.body)}</p>
@@ -118,8 +120,8 @@ function github(){
   <p class="muted">Перевіряємо формат і маркер локально. Сайт не підключається до вашого GitHub.</p>${quiz(2)}`;
 }
 function repo(){
-  const pair=(state.repo||'').trim().replace(/^https:\/\/github\.com\//i,'').replace(/\/$/,'').replace(/\.git$/i,'');
-  return /^(?!-)[a-z\d-]{1,39}\/MyResearchLab(?:-[a-z\d_-]+)?$/i.test(pair) && !/^(DrRomanMykolaichuk|RomanMykolaichuk)\/MyResearchLab$/i.test(pair) ? pair : '';
+  const link=MMIPath.github('https://github.com/'+(state.repo||'').trim().replace(/^https:\/\/github\.com\//i,''));
+  return link && !link.pr ? link.repo : '';
 }
 function choice(key,id,name){
   return `<button data-choice="${key}" data-value="${id}" aria-pressed="${state[key]===id}">${name}</button>`;
@@ -223,7 +225,7 @@ function check(){
       if(!number('time',24))return 'Шукаємо час у годинах. Поділіть початковий запас на витрату 5 л/год. Перевірте точку перетину з віссю часу.';
       break;
     case 2:
-      if(state.path!=='practice'&&!repo())return 'Скопіюйте адресу своєї копії з вкладки Code. Використайте назву MyResearchLab або MyResearchLab-01. Не вставляйте адресу викладача, файла чи токен.';
+      if(state.path!=='practice'&&!repo())return 'Скопіюйте адресу своєї копії з вкладки Code. Назва власної лабораторії може бути довільною. Не вставляйте адресу викладача, файла чи токен.';
       if(state.marker?.trim()!=='MRL-L1-120')return 'Відкрийте README.md саме зі стартової копії. Скопіюйте код після слів «Маркер версії», без крапки.';
       if(!correct(2))return 'Перевірте, чи видно розпаковані папки, і дайте відповідь на запитання.';
       break;

@@ -90,5 +90,16 @@ globalThis.MMIPath = (() => {
     return {schema:'mmi/2.1',kind:'progress',learner:code(s.learner),lesson:n,step:s.step+1,
       route:stage,attempts:s.route?.attempts||0,practice:s.mode==='practice'||s.path==='practice'};
   }
-  return {bank,labels,number,code,status,submit,panel,snapshot};
+  // A student's personal repository need not use the name of the course template.
+  function github(value){
+    if(typeof value!=='string'||value.length>220)return null;
+    const m=/^https:\/\/github\.com\/([a-z0-9][a-z0-9-]{0,38})\/([a-z0-9_.-]{1,104})(?:\/pull\/([1-9]\d{0,9}))?\/?$/i.exec(value.trim());
+    if(!m || /github_pat_|gh[pousr]_/i.test(value))return null;
+    const name=m[2].replace(/\.git$/i,'');
+    if(!name||name.length>100||/^\.+$/.test(name)||m[1].endsWith('-'))return null;
+    const repo=m[1]+'/'+name;
+    if(/^(dr)?romanmykolaichuk\/(myresearchlab|mathmodelingit)$/i.test(repo))return null;
+    return {repo,pr:m[3]||''};
+  }
+  return {bank,labels,number,code,status,submit,panel,snapshot,github};
 })();
